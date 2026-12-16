@@ -1,3 +1,129 @@
 <resources>
     <string name="app_name">LaporWarga</string>
+    <string name="app_subtitle">Pelaporan &amp; Pemantauan Masalah Dusun</string>
+
+    <!-- Autentikasi -->
+    <string name="login_title">Masuk</string>
+    <string name="login_info_banner">Satu pintu untuk akun Warga &amp; Pak Dukuh. Menu navigasi otomatis menyesuaikan peran akun.</string>
+    <string name="login_no_account">Belum punya akun Warga?</string>
+    <string name="login_register_link">Daftar sekarang</string>
+
+    <string name="register_title">Daftar Akun Warga</string>
+    <string name="register_notice_banner">Akun baru otomatis berperan sebagai Warga. Kontak Anda hanya terlihat oleh Pak Dukuh.</string>
+    <string name="register_btn">Daftar Akun</string>
+    <string name="register_has_account">Sudah punya akun?</string>
+    <string name="register_login_link">Masuk di sini</string>
+
+    <string name="label_username">Username</string>
+    <string name="label_email">Email Aktif</string>
+    <string name="label_no_telepon">Nomor Telepon</string>
+    <string name="label_alamat">Alamat / RT Lingkungan Dusun</string>
+    <string name="label_password">Kata Sandi</string>
+
+    <string name="hint_username">Contoh: Budi Santoso</string>
+    <string name="hint_email">nama@email.com</string>
+    <string name="hint_no_telepon">Contoh: 081234567890</string>
+    <string name="hint_alamat">Contoh: Dusun Krajan, RT 02 / RW 01</string>
+    <string name="hint_password">Minimal 8 karakter</string>
+
+    <!-- Navigasi Bawah (Role-Based UI) -->
+    <string name="nav_beranda">Beranda</string>
+    <string name="nav_tambah">Tambah</string>
+    <string name="nav_laporan_saya">Laporan Saya</string>
+    <string name="nav_kelola">Kelola</string>
+    <string name="nav_akun">Akun</string>
+
+    <!-- Peran -->
+    <string name="role_warga">Warga Dusun</string>
+    <string name="role_pak_dukuh">Pak Dukuh</string>
+    <string name="role_badge_warga">PERAN: WARGA DUSUN</string>
+    <string name="role_badge_pak_dukuh">PERAN: PAK DUKUH</string>
+
+    <!-- Beranda -->
+    <string name="search_hint">Cari laporan, lokasi...</string>
+    <string name="sort_terbaru">Terbaru</string>
+    <string name="sort_voting">Voting Terbanyak</string>
+    <string name="kategori_semua">Semua</string>
+    <string name="section_laporan_prioritas">Laporan Prioritas</string>
+    <string name="section_laporan_terbaru">Laporan Terbaru</string>
+    <string name="empty_beranda">Belum ada laporan masalah yang tersedia.</string>
+    <string name="empty_pencarian">Tidak ditemukan laporan yang sesuai dengan pencarian atau filter Anda.</string>
+
+    <!-- Status Laporan -->
+    <string name="status_menunggu">Menunggu</string>
+    <string name="status_diproses">Diproses</string>
+    <string name="status_selesai">Selesai</string>
+    <string name="status_ditolak">Ditolak</string>
+
+    <!-- Detail Laporan & Diskusi -->
+    <string name="detail_title">Detail Laporan</string>
+    <string name="banner_tindak_lanjut_title">TINDAK LANJUT RESMI · PAK DUKUH</string>
+    <string name="label_deskripsi_masalah">DESKRIPSI MASALAH</string>
+    <string name="section_diskusi_warga">Diskusi Warga</string>
+    <string name="diskusi_caption">Kronologis · Permanen</string>
+    <string name="empty_diskusi">Belum ada diskusi pada laporan ini.</string>
+    <string name="hint_komentar">Tulis komentar diskusi (1–300 karakter)...</string>
+    <string name="btn_kirim">Kirim</string>
+
+    <!-- Tambah & Edit Laporan -->
+    <string name="tambah_laporan_title">Buat Laporan Baru</string>
+    <string name="edit_laporan_title">Edit Laporan</string>
+    <string name="pilih_foto_prompt">Pilih 1 Foto Bukti dari Galeri (JPG/PNG)</string>
+    <string name="pratinjau_foto_chip">Pratinjau Foto Bukti</string>
+    <string name="galeri_perangkat_caption">Galeri Perangkat (Photo Picker)</string>
+    <string name="btn_ganti_foto">Ganti Foto</string>
+    <string name="label_judul_laporan">Judul Laporan</string>
+    <string name="label_kategori_masalah">Kategori Masalah</string>
+    <string name="label_patokan_lokasi">Patokan Lokasi Dusun</string>
+    <string name="label_deskripsi">Deskripsi Masalah</string>
+    <string name="btn_kirim_laporan">Kirim Laporan</string>
+    <string name="btn_simpan_perubahan">Simpan Perubahan</string>
+
+    <!-- Laporan Saya -->
+    <string name="laporan_saya_title">Laporan Saya</string>
+    <string name="laporan_saya_helper">Edit &amp; hapus hanya tersedia saat status Menunggu</string>
+    <string name="btn_edit_laporan">Edit Laporan</string>
+    <string name="btn_hapus">Hapus</string>
+    <string name="status_terkunci_diproses">Sedang diproses Pak Dukuh · tidak dapat diubah</string>
+    <string name="status_terkunci_selesai">Laporan telah selesai · tidak dapat diubah</string>
+    <string name="status_terkunci_ditolak">Laporan ditolak · tidak dapat diubah</string>
+    <string name="empty_laporan_saya">Anda belum membuat laporan masalah.</string>
+
+    <!-- Kelola (Pak Dukuh) -->
+    <string name="kelola_title">Kelola Laporan</string>
+    <string name="kelola_detail_title">Detail Kelola Laporan</string>
+    <string name="btn_tinjau">Tinjau →</string>
+    <string name="section_identitas_pelapor">Identitas Pelapor (Khusus Pak Dukuh)</string>
+    <string name="section_perbarui_status">Perbarui Status Laporan</string>
+    <string name="btn_simpan_status">Simpan Status</string>
+    <string name="section_kelola_banner">Catatan Tindak Lanjut Resmi</string>
+    <string name="hint_catatan_tindak_lanjut">Tulis pengumuman resmi tindak lanjut (5–300 karakter)...</string>
+    <string name="btn_terbitkan_pengumuman">Terbitkan Pengumuman</string>
+    <string name="btn_edit_pengumuman">Edit Pengumuman</string>
+    <string name="btn_hapus_spam">Hapus Laporan Spam / Tidak Valid</string>
+    <string name="empty_antrean_kelola">Tidak ada antrean laporan pada status ini.</string>
+
+    <!-- Akun -->
+    <string name="akun_title">Akun</string>
+    <string name="section_kartu_identitas">Informasi Identitas Pengguna</string>
+    <string name="label_peran_akun">Peran Akun</string>
+    <string name="btn_keluar">Keluar (Logout)</string>
+
+    <!-- Dialog Konfirmasi & Feedback Umum -->
+    <string name="dialog_batal">Batal</string>
+    <string name="dialog_hapus_laporan_title">Hapus Laporan?</string>
+    <string name="dialog_hapus_laporan_msg">Laporan beserta foto bukti, catatan tindak lanjut, komentar, dan dukungan akan dihapus permanen.</string>
+    <string name="dialog_ya_hapus">Ya, Hapus</string>
+
+    <string name="dialog_hapus_banner_title">Hapus Pengumuman Resmi?</string>
+    <string name="dialog_hapus_banner_msg">Banner catatan tindak lanjut ini akan dihapus permanen dari halaman detail laporan.</string>
+
+    <string name="dialog_logout_title">Keluar dari Akun?</string>
+    <string name="dialog_logout_msg">Anda akan keluar dari sesi saat ini dan perlu masuk kembali untuk menggunakan LaporWarga.</string>
+    <string name="dialog_ya_keluar">Ya, Keluar</string>
+
+    <string name="btn_kembali">Kembali</string>
+    <string name="btn_coba_lagi">Coba Lagi</string>
+    <string name="msg_session_expired">Sesi Anda telah berakhir, silakan masuk kembali.</string>
+    <string name="msg_network_error">Gagal terhubung ke server. Periksa koneksi jaringan Anda.</string>
 </resources>
