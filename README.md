@@ -1,0 +1,50 @@
+# LaporWarga — Aplikasi Android (Jetpack Compose)
+
+Aplikasi Android native berbasis **Kotlin** dan **Jetpack Compose (Material Design 3)** untuk sistem **LaporWarga (Sistem Pelaporan dan Pemantauan Masalah Lingkungan Dusun)** sesuai dokumen spesifikasi `SRS-LAPORWARGA-v2.0` — Proyek Akhir Mata Kuliah Pengembangan Aplikasi Mobile (PAM), Program Studi Teknologi Informasi, Universitas Muhammadiyah Yogyakarta.
+
+---
+
+## 1. Arsitektur & Teknologi
+
+- **Bahasa & UI:** Kotlin + Jetpack Compose (Material Design 3) + Font Inter
+- **Arsitektur:** MVVM (*Model-View-ViewModel*) dengan pemisahan state dari UI
+- **Navigasi:** Navigation Compose + Role-Based Bottom Navigation (`WARGA` 4 tab, `PAK_DUKUH` 3 tab)
+- **Jaringan & Serialisasi:** Retrofit + OkHttp (`AuthInterceptor` & `Authenticator` auto-refresh JWT) + Kotlinx Serialization
+- **Media & Sesi Lokal:** Coil (`AsyncImage`), Android Photo Picker (`PickVisualMedia`, tanpa kamera langsung), dan **Jetpack DataStore Preferences** (tanpa Room Database / SQLite)
+
+---
+
+## 2. Cara Menjalankan di Android Emulator
+
+1. Pastikan layanan backend **LaporWarga** (`0163_API_LaporWarga`) sudah berjalan lokal di `http://localhost:3000`.
+2. Buka folder proyek ini di **Android Studio**.
+3. Lakukan **Gradle Sync** lalu jalankan pada **Android Emulator** (`minSdk 24` / Android 7.0+).
+4. Aplikasi terhubung ke backend lokal melalui alamat emulator `http://10.0.2.2:3000/api/`.
+
+---
+
+## 3. Status Fitur (Checklist SRS v2.0)
+
+- [x] Setup Proyek, Dependensi (Navigation, Retrofit, Coil, DataStore) & Izin Jaringan
+- [x] Design System Material 3 (Color Palette, Status Badges, Tipografi Inter) & Lokalisasi Bahasa Indonesia
+- [x] Penyimpanan Sesi Lokal Berbasis Jetpack DataStore Preferences (`REQ-AUTH-05`)
+- [ ] Integrasi REST API, JWT Access Token & Auto-Refresh Token (`REQ-AUTH-06`)
+- [ ] Halaman Masuk & Registrasi Warga (`REQ-AUTH-01..11`)
+- [ ] Navigasi Role-Based UI & Halaman Akun + Dialog Konfirmasi Logout (`REQ-AUTH-07`, `REQ-AUTH-09`)
+- [ ] Halaman Beranda, Pencarian, Filter 4 Kategori, Sort, Pull-to-Refresh & Upvote (`REQ-BRD-01..07`, `REQ-VOT-01..07`)
+- [ ] Halaman Detail Laporan, Banner Tindak Lanjut Resmi & Diskusi Chat Bubble (`REQ-LPR-05`, `REQ-TLJ-03`, `REQ-DSK-01..07`)
+- [ ] Halaman Tambah & Edit Laporan dengan Android Photo Picker (`REQ-LPR-01..04`, `REQ-LPR-10`)
+- [ ] Halaman Laporan Saya (Edit & Hapus khusus Status Menunggu) (`REQ-LPR-06`, `REQ-LPR-08`)
+- [ ] Menu Kelola Laporan Pak Dukuh & Detail Kelola Terpadu (`REQ-LPR-07`, `REQ-TLJ-01..06`)
+
+---
+
+## 4. Progress Mingguan (Weekly Progress)
+
+Berikut adalah linimasa pengembangan proyek **LaporWarga** yang direkonstruksi secara riil berdasarkan riwayat git commit:
+
+### Minggu 1 (16 Desember 2026 – 22 Desember 2026)
+
+- **Inisialisasi & Setup Lingkungan** (`8adf1d3`, `bf90219`): Initial commit proyek Android Jetpack Compose, registrasi plugin Kotlin Serialization, konfigurasi dependensi (Navigation Compose, ViewModel Compose, Retrofit, OkHttp, Coil, DataStore Preferences, Material Icons Extended), serta izin jaringan (`INTERNET`, `ACCESS_NETWORK_STATE`, `usesCleartextTraffic`).
+- **Pondasi Desain Sistem & Lokalisasi** (`12fdd95`, `f3a851d`): Implementasi Material 3 Theme (`Color.kt`, `Type.kt`, `Theme.kt`) dengan palet Primary Navy (`#1E3A8A`), Accent Teal (`#0D9488`), token status badge, integrasi font lokal **Inter** (`res/font/`), serta string resources Bahasa Indonesia lengkap (`SRS 6.2`).
+- **Manajemen Sesi Lokal** (`cf372d2`): Implementasi `SessionManager` berbasis Jetpack DataStore Preferences untuk menyimpan `accessToken`, `refreshToken`, identitas pengguna, peran (`WARGA` / `PAK_DUKUH`), serta deteksi sesi berakhir (`REQ-AUTH-05`, `REQ-AUTH-06`).
