@@ -1,6 +1,7 @@
 package com.example.laporwarga.view
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
@@ -53,6 +53,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -70,7 +72,6 @@ import com.example.laporwarga.ui.theme.NavyBorder
 import com.example.laporwarga.ui.theme.NavyContainer
 import com.example.laporwarga.ui.theme.NavyPrimary
 import com.example.laporwarga.ui.theme.SurfaceWhite
-import com.example.laporwarga.ui.theme.TealAccent
 import com.example.laporwarga.ui.theme.TealText
 import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
@@ -152,19 +153,25 @@ fun LoginHeaderBranding(
             .padding(horizontal = 24.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(TealAccent),
-            contentAlignment = Alignment.Center
+        Surface(
+            modifier = Modifier.size(72.dp),
+            shape = RoundedCornerShape(20.dp),
+            color = Color.White,
+            shadowElevation = 6.dp
         ) {
-            Icon(
-                imageVector = Icons.Rounded.VerifiedUser,
-                contentDescription = stringResource(R.string.app_name),
-                tint = Color.White,
-                modifier = Modifier.size(34.dp)
-            )
+            Box(
+                modifier = Modifier.padding(4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.logo_laporwarga_login),
+                    contentDescription = stringResource(R.string.app_name),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(16.dp))
+                )
+            }
         }
         Spacer(modifier = Modifier.height(14.dp))
         Text(
