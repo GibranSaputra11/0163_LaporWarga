@@ -1,10 +1,13 @@
 package com.example.laporwarga.view
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +22,11 @@ import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +41,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,12 +52,115 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.FormRegisterState
+import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.InputBorder
 import com.example.laporwarga.ui.theme.NavyPrimary
+import com.example.laporwarga.ui.theme.SurfaceWhite
+import com.example.laporwarga.ui.theme.TealAccent
 import com.example.laporwarga.ui.theme.TealBorder
 import com.example.laporwarga.ui.theme.TealSoftBg
 import com.example.laporwarga.ui.theme.TealText
 import com.example.laporwarga.ui.theme.TextMuted
+import com.example.laporwarga.ui.theme.TextSecondary
+
+@Composable
+fun RegisterBody(
+    formState: FormRegisterState,
+    isLoading: Boolean,
+    onUsernameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onNoTeleponChange: (String) -> Unit,
+    onAlamatChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onRegisterClick: () -> Unit,
+    onNavigateBackToLogin: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        RegisterNoticeBanner()
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+            border = BorderStroke(1.dp, BorderLight),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                FormRegistrasiWarga(
+                    formState = formState,
+                    enabled = !isLoading,
+                    onUsernameChange = onUsernameChange,
+                    onEmailChange = onEmailChange,
+                    onNoTeleponChange = onNoTeleponChange,
+                    onAlamatChange = onAlamatChange,
+                    onPasswordChange = onPasswordChange,
+                    onSubmitDone = onRegisterClick
+                )
+
+                Button(
+                    onClick = onRegisterClick,
+                    enabled = !isLoading,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = TealAccent,
+                        contentColor = Color.White
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.register_btn),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.register_has_account),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary
+            )
+            Spacer(modifier = Modifier.size(6.dp))
+            Text(
+                text = stringResource(R.string.register_login_link),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = TealText,
+                modifier = Modifier.clickable(enabled = !isLoading) {
+                    onNavigateBackToLogin()
+                }
+            )
+        }
+    }
+}
 
 @Composable
 fun RegisterNoticeBanner(
