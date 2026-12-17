@@ -8,14 +8,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Info
@@ -33,9 +38,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,8 +60,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.FormLoginState
+import com.example.laporwarga.ui.theme.BgGray
 import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.InputBorder
 import com.example.laporwarga.ui.theme.NavyBorder
@@ -64,6 +75,70 @@ import com.example.laporwarga.ui.theme.TealText
 import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.ui.theme.TextSecondary
+import com.example.laporwarga.viewmodel.AuthViewModel
+import com.example.laporwarga.viewmodel.PenyediaViewModel
+import com.example.laporwarga.viewmodel.StatusUiAuth
+
+@Composable
+fun HalamanLoginScreen(
+    onLoginSuccess: () -> Unit,
+    onNavigateToRegister: () -> Unit,
+    initialBannerMessage: String? = null,
+    onBannerMessageConsumed: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: AuthViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val statusUi = viewModel.statusUiAuth
+
+    LaunchedEffect(initialBannerMessage) {
+        if (!initialBannerMessage.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(initialBannerMessage)
+            onBannerMessageConsumed()
+        }
+    }
+
+    LaunchedEffect(statusUi) {
+        when (statusUi) {
+            is StatusUiAuth.Success -> {
+                viewModel.resetStatus()
+                onLoginSuccess()
+            }
+            is StatusUiAuth.Error -> {
+                snackbarHostState.showSnackbar(statusUi.message)
+                viewModel.resetStatus()
+            }
+            else -> Unit
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = BgGray,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = innerPadding.calculateBottomPadding())
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+        ) {
+            LoginHeaderBranding()
+            LoginFormBody(
+                formState = viewModel.formLogin,
+                isLoading = statusUi is StatusUiAuth.Loading,
+                onEmailChange = viewModel::onLoginEmailChange,
+                onPasswordChange = viewModel::onLoginPasswordChange,
+                onLoginClick = viewModel::login,
+                onNavigateToRegister = onNavigateToRegister,
+                modifier = Modifier
+                    .offset(y = (-16).dp)
+                    .padding(bottom = 16.dp)
+            )
+        }
+    }
+}
 
 @Composable
 fun LoginHeaderBranding(
