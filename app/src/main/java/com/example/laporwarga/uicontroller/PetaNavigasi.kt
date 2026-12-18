@@ -3,10 +3,15 @@ package com.example.laporwarga.uicontroller
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Assignment
+import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.PostAdd
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -17,30 +22,37 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.laporwarga.R
 import com.example.laporwarga.repositori.AplikasiLaporWarga
 import com.example.laporwarga.repositori.UserSession
 import com.example.laporwarga.ui.theme.BgGray
 import com.example.laporwarga.ui.theme.NavyPrimary
-import com.example.laporwarga.ui.theme.TextSecondary
+import com.example.laporwarga.ui.theme.TextPrimary
+import com.example.laporwarga.uicontroller.route.DestinasiAkun
 import com.example.laporwarga.uicontroller.route.DestinasiBeranda
+import com.example.laporwarga.uicontroller.route.DestinasiKelola
+import com.example.laporwarga.uicontroller.route.DestinasiLaporanSaya
 import com.example.laporwarga.uicontroller.route.DestinasiLogin
 import com.example.laporwarga.uicontroller.route.DestinasiRegister
+import com.example.laporwarga.uicontroller.route.DestinasiTambah
+import com.example.laporwarga.view.HalamanAkunScreen
 import com.example.laporwarga.view.HalamanLoginScreen
 import com.example.laporwarga.view.HalamanRegisterScreen
-import kotlinx.coroutines.launch
+import com.example.laporwarga.view.components.BottomNavLaporWarga
+import com.example.laporwarga.view.components.EmptyStateView
+import com.example.laporwarga.view.components.PeranPillBadge
 
 @Composable
 fun LaporWargaApp(
@@ -57,7 +69,19 @@ fun LaporWargaApp(
     val currentSession by repository.sessionFlow.collectAsState(initial = UserSession())
     val isSessionExpired by repository.sessionExpired.collectAsState()
     val sessionExpiredMsg = stringResource(R.string.msg_session_expired)
-    val coroutineScope = rememberCoroutineScope()
+
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    val mainTabRoutes = remember {
+        setOf(
+            DestinasiBeranda.route,
+            DestinasiTambah.route,
+            DestinasiLaporanSaya.route,
+            DestinasiKelola.route,
+            DestinasiAkun.route
+        )
+    }
 
     LaunchedEffect(Unit) {
         val snapshot = app.container.sessionManager.getSessionSnapshot()
@@ -89,87 +113,136 @@ fun LaporWargaApp(
         return
     }
 
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        modifier = modifier
-    ) {
-        composable(DestinasiLogin.route) {
-            HalamanLoginScreen(
-                initialBannerMessage = loginBannerMessage,
-                onBannerMessageConsumed = { loginBannerMessage = null },
-                onLoginSuccess = {
-                    navController.navigate(DestinasiBeranda.route) {
-                        popUpTo(DestinasiLogin.route) { inclusive = true }
+    val showBottomBar = currentRoute in mainTabRoutes
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = BgGray,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            if (showBottomBar) {
+                BottomNavLaporWarga(
+                    isPakDukuh = currentSession.isPakDukuh,
+                    currentRoute = currentRoute,
+                    onSelectRoute = { targetRoute ->
+                        navController.navigate(targetRoute) {
+                            popUpTo(DestinasiBeranda.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
-                },
-                onNavigateToRegister = {
-                    navController.navigate(DestinasiRegister.route)
-                }
-            )
+                )
+            }
         }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = innerPadding.calculateBottomPadding())
+        ) {
+            composable(DestinasiLogin.route) {
+                HalamanLoginScreen(
+                    initialBannerMessage = loginBannerMessage,
+                    onBannerMessageConsumed = { loginBannerMessage = null },
+                    onLoginSuccess = {
+                        navController.navigate(DestinasiBeranda.route) {
+                            popUpTo(DestinasiLogin.route) { inclusive = true }
+                        }
+                    },
+                    onNavigateToRegister = {
+                        navController.navigate(DestinasiRegister.route)
+                    }
+                )
+            }
 
-        composable(DestinasiRegister.route) {
-            HalamanRegisterScreen(
-                onRegisterSuccess = { successMsg ->
-                    loginBannerMessage = successMsg
-                    navController.popBackStack()
-                },
-                onNavigateBackToLogin = {
-                    navController.popBackStack()
-                }
-            )
-        }
+            composable(DestinasiRegister.route) {
+                HalamanRegisterScreen(
+                    onRegisterSuccess = { successMsg ->
+                        loginBannerMessage = successMsg
+                        navController.popBackStack()
+                    },
+                    onNavigateBackToLogin = {
+                        navController.popBackStack()
+                    }
+                )
+            }
 
-        composable(DestinasiBeranda.route) {
-            BerandaSementaraScreen(
-                session = currentSession,
-                onLogout = {
-                    coroutineScope.launch {
-                        repository.logout()
+            composable(DestinasiBeranda.route) {
+                TabPlaceholderScreen(
+                    title = "Halo, ${currentSession.username.ifBlank { "Pengguna" }}",
+                    subtitle = "Halaman Beranda laporan dusun akan dilengkapi pada tahap berikutnya.",
+                    isPakDukuh = currentSession.isPakDukuh,
+                    icon = Icons.Rounded.Home
+                )
+            }
+
+            composable(DestinasiTambah.route) {
+                TabPlaceholderScreen(
+                    title = stringResource(R.string.tambah_laporan_title),
+                    subtitle = "Formulir unggah foto bukti dan buat laporan khusus Warga.",
+                    isPakDukuh = currentSession.isPakDukuh,
+                    icon = Icons.Rounded.PostAdd
+                )
+            }
+
+            composable(DestinasiLaporanSaya.route) {
+                TabPlaceholderScreen(
+                    title = stringResource(R.string.laporan_saya_title),
+                    subtitle = "Daftar laporan pribadi beserta kontrol Edit & Hapus saat Menunggu.",
+                    isPakDukuh = currentSession.isPakDukuh,
+                    icon = Icons.AutoMirrored.Rounded.Assignment
+                )
+            }
+
+            composable(DestinasiKelola.route) {
+                TabPlaceholderScreen(
+                    title = stringResource(R.string.kelola_title),
+                    subtitle = "Antrean laporan dan pengelolaan tindak lanjut khusus Pak Dukuh.",
+                    isPakDukuh = currentSession.isPakDukuh,
+                    icon = Icons.Rounded.AdminPanelSettings
+                )
+            }
+
+            composable(DestinasiAkun.route) {
+                HalamanAkunScreen(
+                    onLogoutSuccess = {
                         navController.navigate(DestinasiLogin.route) {
                             popUpTo(0) { inclusive = true }
                         }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun BerandaSementaraScreen(
-    session: UserSession,
-    onLogout: () -> Unit
+private fun TabPlaceholderScreen(
+    title: String,
+    subtitle: String,
+    isPakDukuh: Boolean,
+    icon: ImageVector
 ) {
-    Scaffold(containerColor = BgGray) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Halo, ${session.username.ifBlank { "Pengguna" }}",
-                style = MaterialTheme.typography.headlineSmall
-            )
-            Text(
-                text = "Peran aktif: ${session.peran.ifBlank { "-" }}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
-                modifier = Modifier.padding(top = 6.dp, bottom = 20.dp)
-            )
-            Button(
-                onClick = onLogout,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NavyPrimary,
-                    contentColor = Color.White
-                )
-            ) {
-                Text(stringResource(R.string.btn_keluar))
-            }
-        }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        PeranPillBadge(isPakDukuh = isPakDukuh)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            color = TextPrimary,
+            modifier = Modifier.padding(top = 12.dp)
+        )
+        EmptyStateView(
+            title = subtitle,
+            icon = icon
+        )
     }
 }

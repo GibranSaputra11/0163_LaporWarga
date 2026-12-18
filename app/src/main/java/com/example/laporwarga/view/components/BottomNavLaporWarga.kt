@@ -15,13 +15,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Assignment
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Assignment
-import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.HorizontalDivider
@@ -78,7 +78,7 @@ val bottomNavItemsWarga = listOf(
     BottomNavItem(
         route = DestinasiLaporanSaya.route,
         labelRes = R.string.nav_laporan_saya,
-        selectedIcon = Icons.Rounded.Assignment,
+        selectedIcon = Icons.AutoMirrored.Rounded.Assignment,
         unselectedIcon = Icons.Outlined.Description
     ),
     BottomNavItem(
@@ -100,7 +100,7 @@ val bottomNavItemsPakDukuh = listOf(
         route = DestinasiKelola.route,
         labelRes = R.string.nav_kelola,
         selectedIcon = Icons.Rounded.AdminPanelSettings,
-        unselectedIcon = Icons.Rounded.FactCheck
+        unselectedIcon = Icons.AutoMirrored.Rounded.FactCheck
     ),
     BottomNavItem(
         route = DestinasiAkun.route,
