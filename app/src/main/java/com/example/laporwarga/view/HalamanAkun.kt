@@ -7,13 +7,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Email
@@ -28,9 +31,18 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,8 +53,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.UserDto
+import com.example.laporwarga.ui.theme.BgGray
 import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.ErrorBg
 import com.example.laporwarga.ui.theme.ErrorBorder
@@ -53,6 +67,112 @@ import com.example.laporwarga.ui.theme.SurfaceWhite
 import com.example.laporwarga.ui.theme.TealAccent
 import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
+import com.example.laporwarga.view.components.DialogKonfirmasiAksi
+import com.example.laporwarga.view.components.ErrorStateView
+import com.example.laporwarga.view.components.LoadingStateView
+import com.example.laporwarga.viewmodel.AkunViewModel
+import com.example.laporwarga.viewmodel.PenyediaViewModel
+import com.example.laporwarga.viewmodel.StatusUiAkun
+
+@Composable
+fun HalamanAkunScreen(
+    onLogoutSuccess: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: AkunViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    val statusUi = viewModel.statusUiAkun
+
+    LaunchedEffect(statusUi) {
+        if (statusUi is StatusUiAkun.Error && statusUi.cachedProfil != null) {
+            snackbarHostState.showSnackbar(statusUi.message)
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = BgGray,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { innerPadding ->
+        when (statusUi) {
+            is StatusUiAkun.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LoadingStateView(message = "Memuat profil akun...")
+                }
+            }
+
+            is StatusUiAkun.Success -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = innerPadding.calculateBottomPadding())
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    AkunHeroHeader(profil = statusUi.profil)
+                    AkunBody(
+                        profil = statusUi.profil,
+                        isLoggingOut = viewModel.isLoggingOut,
+                        onLogoutClick = { showLogoutDialog = true }
+                    )
+                }
+            }
+
+            is StatusUiAkun.Error -> {
+                val cached = statusUi.cachedProfil
+                if (cached != null) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = innerPadding.calculateBottomPadding())
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        AkunHeroHeader(profil = cached)
+                        AkunBody(
+                            profil = cached,
+                            isLoggingOut = viewModel.isLoggingOut,
+                            onLogoutClick = { showLogoutDialog = true }
+                        )
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        ErrorStateView(
+                            message = statusUi.message,
+                            onRetry = viewModel::loadProfil
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showLogoutDialog) {
+        DialogKonfirmasiAksi(
+            title = stringResource(R.string.dialog_logout_title),
+            message = stringResource(R.string.dialog_logout_msg),
+            confirmText = stringResource(R.string.dialog_ya_keluar),
+            icon = Icons.AutoMirrored.Rounded.Logout,
+            isProcessing = viewModel.isLoggingOut,
+            onDismiss = { showLogoutDialog = false },
+            onConfirm = {
+                viewModel.logout {
+                    showLogoutDialog = false
+                    onLogoutSuccess()
+                }
+            }
+        )
+    }
+}
 
 fun getInisialNama(username: String): String {
     val parts = username.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
