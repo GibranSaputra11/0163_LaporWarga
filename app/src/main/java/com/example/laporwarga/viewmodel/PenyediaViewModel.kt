@@ -15,5 +15,8 @@ object PenyediaViewModel {
         initializer {
             AuthViewModel(aplikasiLaporWarga().container.repositoryLaporWarga)
         }
+        initializer {
+            AkunViewModel(aplikasiLaporWarga().container.repositoryLaporWarga)
+        }
     }
 }
