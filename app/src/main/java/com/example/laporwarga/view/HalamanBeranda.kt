@@ -28,13 +28,20 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,10 +53,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.KategoriDto
 import com.example.laporwarga.modeldata.LaporanRingkasDto
+import com.example.laporwarga.repositori.UserSession
 import com.example.laporwarga.ui.theme.BgGray
 import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.NavyPrimary
@@ -67,7 +76,66 @@ import com.example.laporwarga.view.components.LoadingStateView
 import com.example.laporwarga.view.components.PeranPillBadge
 import com.example.laporwarga.view.components.StatusLaporanBadge
 import com.example.laporwarga.view.components.UpvoteChip
+import com.example.laporwarga.viewmodel.BerandaViewModel
+import com.example.laporwarga.viewmodel.PenyediaViewModel
 import com.example.laporwarga.viewmodel.StatusUiBeranda
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanBerandaScreen(
+    session: UserSession,
+    onNavigateToDetail: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarMsg = viewModel.snackbarMessage
+
+    LaunchedEffect(snackbarMsg) {
+        if (!snackbarMsg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(snackbarMsg)
+            viewModel.consumeSnackbarMessage()
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = BgGray,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            BerandaTopHeader(
+                username = session.username,
+                isPakDukuh = session.isPakDukuh,
+                searchQuery = viewModel.searchQuery,
+                selectedSort = viewModel.selectedSort,
+                daftarKategori = viewModel.daftarKategori,
+                selectedKategoriId = viewModel.selectedKategoriId,
+                onSearchChange = viewModel::onSearchQueryChange,
+                onToggleSort = viewModel::onToggleSort,
+                onSelectKategori = viewModel::onSelectKategori
+            )
+        }
+    ) { innerPadding ->
+        PullToRefreshBox(
+            isRefreshing = viewModel.isRefreshing,
+            onRefresh = viewModel::refreshBeranda,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+        ) {
+            BerandaBody(
+                statusUi = viewModel.statusUiBeranda,
+                isWarga = session.isWarga,
+                isDefaultBerandaMode = viewModel.isDefaultBerandaMode,
+                hasActiveFilterOrSearch = viewModel.hasActiveFilterOrSearch,
+                votingInProgressIds = viewModel.votingInProgressIds,
+                onCardClick = onNavigateToDetail,
+                onToggleUpvote = viewModel::toggleUpvote,
+                onRetry = { viewModel.loadLaporan() }
+            )
+        }
+    }
+}
 
 @Composable
 fun BerandaTopHeader(
