@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.PostAdd
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,15 +29,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.laporwarga.R
 import com.example.laporwarga.repositori.AplikasiLaporWarga
 import com.example.laporwarga.repositori.UserSession
@@ -42,12 +49,14 @@ import com.example.laporwarga.ui.theme.NavyPrimary
 import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.uicontroller.route.DestinasiAkun
 import com.example.laporwarga.uicontroller.route.DestinasiBeranda
+import com.example.laporwarga.uicontroller.route.DestinasiDetailLaporan
 import com.example.laporwarga.uicontroller.route.DestinasiKelola
 import com.example.laporwarga.uicontroller.route.DestinasiLaporanSaya
 import com.example.laporwarga.uicontroller.route.DestinasiLogin
 import com.example.laporwarga.uicontroller.route.DestinasiRegister
 import com.example.laporwarga.uicontroller.route.DestinasiTambah
 import com.example.laporwarga.view.HalamanAkunScreen
+import com.example.laporwarga.view.HalamanBerandaScreen
 import com.example.laporwarga.view.HalamanLoginScreen
 import com.example.laporwarga.view.HalamanRegisterScreen
 import com.example.laporwarga.view.components.BottomNavLaporWarga
@@ -170,12 +179,53 @@ fun LaporWargaApp(
             }
 
             composable(DestinasiBeranda.route) {
-                TabPlaceholderScreen(
-                    title = "Halo, ${currentSession.username.ifBlank { "Pengguna" }}",
-                    subtitle = "Halaman Beranda laporan dusun akan dilengkapi pada tahap berikutnya.",
-                    isPakDukuh = currentSession.isPakDukuh,
-                    icon = Icons.Rounded.Home
+                HalamanBerandaScreen(
+                    session = currentSession,
+                    onNavigateToDetail = { laporanId ->
+                        navController.navigate(DestinasiDetailLaporan.createRoute(laporanId))
+                    }
                 )
+            }
+
+            composable(
+                route = DestinasiDetailLaporan.routeWithArgs,
+                arguments = listOf(
+                    navArgument(DestinasiDetailLaporan.laporanIdArg) {
+                        type = NavType.IntType
+                    }
+                )
+            ) { backStackEntry ->
+                val laporanId = backStackEntry.arguments?.getInt(DestinasiDetailLaporan.laporanIdArg) ?: 0
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    EmptyStateView(
+                        title = "Detail Laporan #$laporanId",
+                        subtitle = "Tampilan Detail Laporan & Diskusi akan dilengkapi pada tahap berikutnya.",
+                        icon = Icons.Rounded.Description
+                    )
+                    Button(
+                        onClick = { navController.navigateUp() },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = NavyPrimary,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = null
+                        )
+                        Text(
+                            text = stringResource(R.string.btn_kembali),
+                            modifier = Modifier.padding(start = 6.dp)
+                        )
+                    }
+                }
             }
 
             composable(DestinasiTambah.route) {
