@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -60,9 +61,13 @@ import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.ui.theme.TextSecondary
 import com.example.laporwarga.util.DateFormatter
+import com.example.laporwarga.view.components.EmptyStateView
+import com.example.laporwarga.view.components.ErrorStateView
+import com.example.laporwarga.view.components.LoadingStateView
 import com.example.laporwarga.view.components.PeranPillBadge
 import com.example.laporwarga.view.components.StatusLaporanBadge
 import com.example.laporwarga.view.components.UpvoteChip
+import com.example.laporwarga.viewmodel.StatusUiBeranda
 
 @Composable
 fun BerandaTopHeader(
@@ -500,6 +505,120 @@ fun KartuLaporanHorizontal(
                         isLoading = isVotingLoading,
                         onToggleClick = onToggleUpvote
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BerandaBody(
+    statusUi: StatusUiBeranda,
+    isWarga: Boolean,
+    isDefaultBerandaMode: Boolean,
+    hasActiveFilterOrSearch: Boolean,
+    votingInProgressIds: Set<Int>,
+    onCardClick: (Int) -> Unit,
+    onToggleUpvote: (Int) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (statusUi) {
+        is StatusUiBeranda.Loading -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                LoadingStateView(message = "Memuat daftar laporan dusun...")
+            }
+        }
+
+        is StatusUiBeranda.Error -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                ErrorStateView(
+                    message = statusUi.message,
+                    onRetry = onRetry
+                )
+            }
+        }
+
+        is StatusUiBeranda.Success -> {
+            val daftar = statusUi.daftarLaporan
+            if (daftar.isEmpty()) {
+                Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    EmptyStateView(
+                        title = if (hasActiveFilterOrSearch) {
+                            stringResource(R.string.empty_pencarian)
+                        } else {
+                            stringResource(R.string.empty_beranda)
+                        },
+                        subtitle = if (hasActiveFilterOrSearch) {
+                            "Coba ubah kata kunci pencarian atau pilih kategori lain."
+                        } else {
+                            "Laporan baru dari warga dusun akan tampil di sini."
+                        },
+                        icon = Icons.Rounded.Search
+                    )
+                }
+                return
+            }
+
+            // Aturan Design Brief V6: Hero Card hanya tampil pada kondisi default Beranda
+            val heroLaporan = if (isDefaultBerandaMode) {
+                daftar.maxByOrNull { it.jumlahVoting }
+            } else {
+                null
+            }
+            val listLaporan = if (heroLaporan != null) {
+                daftar.filter { it.laporanId != heroLaporan.laporanId }
+            } else {
+                daftar
+            }
+
+            LazyColumn(
+                modifier = modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (heroLaporan != null) {
+                    item(key = "header_prioritas") {
+                        Text(
+                            text = stringResource(R.string.section_laporan_prioritas),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary
+                        )
+                    }
+                    item(key = "hero_${heroLaporan.laporanId}") {
+                        LaporanPrioritasHeroCard(
+                            laporan = heroLaporan,
+                            isWarga = isWarga,
+                            isVotingLoading = heroLaporan.laporanId in votingInProgressIds,
+                            onCardClick = { onCardClick(heroLaporan.laporanId) },
+                            onToggleUpvote = { onToggleUpvote(heroLaporan.laporanId) }
+                        )
+                    }
+                }
+
+                if (listLaporan.isNotEmpty()) {
+                    item(key = "header_daftar") {
+                        Text(
+                            text = if (isDefaultBerandaMode) {
+                                stringResource(R.string.section_laporan_terbaru)
+                            } else {
+                                "Hasil Laporan (${listLaporan.size})"
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary,
+                            modifier = Modifier.padding(top = if (heroLaporan != null) 4.dp else 0.dp)
+                        )
+                    }
+
+                    items(items = listLaporan, key = { it.laporanId }) { laporan ->
+                        KartuLaporanHorizontal(
+                            laporan = laporan,
+                            isWarga = isWarga,
+                            isVotingLoading = laporan.laporanId in votingInProgressIds,
+                            onCardClick = { onCardClick(laporan.laporanId) },
+                            onToggleUpvote = { onToggleUpvote(laporan.laporanId) }
+                        )
+                    }
                 }
             }
         }
