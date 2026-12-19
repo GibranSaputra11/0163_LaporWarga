@@ -4,10 +4,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,6 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,18 +36,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.KategoriDto
+import com.example.laporwarga.modeldata.LaporanRingkasDto
 import com.example.laporwarga.ui.theme.BgGray
 import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.NavyPrimary
 import com.example.laporwarga.ui.theme.SurfaceWhite
+import com.example.laporwarga.ui.theme.TealAccent
 import com.example.laporwarga.ui.theme.TealContainer
 import com.example.laporwarga.ui.theme.TealText
 import com.example.laporwarga.ui.theme.TextMuted
@@ -51,6 +60,8 @@ import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.ui.theme.TextSecondary
 import com.example.laporwarga.util.DateFormatter
 import com.example.laporwarga.view.components.PeranPillBadge
+import com.example.laporwarga.view.components.StatusLaporanBadge
+import com.example.laporwarga.view.components.UpvoteChip
 
 @Composable
 fun BerandaTopHeader(
@@ -274,5 +285,116 @@ private fun KategoriChipItem(
             color = if (selected) Color.White else TextSecondary,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
         )
+    }
+}
+
+@Composable
+fun LaporanPrioritasHeroCard(
+    laporan: LaporanRingkasDto,
+    isWarga: Boolean,
+    isVotingLoading: Boolean,
+    onCardClick: () -> Unit,
+    onToggleUpvote: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(186.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .clickable { onCardClick() },
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            AsyncImage(
+                model = laporan.fotoUrl,
+                contentDescription = laporan.judul,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(NavyPrimary.copy(alpha = 0.25f))
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = 0.20f),
+                                Color.Black.copy(alpha = 0.25f),
+                                Color.Black.copy(alpha = 0.80f)
+                            )
+                        )
+                    )
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = TealAccent,
+                        shape = CircleShape,
+                        modifier = Modifier.weight(1f, fill = false)
+                    ) {
+                        Text(
+                            text = laporan.namaKategori.ifBlank { "Laporan" },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.size(8.dp))
+                    StatusLaporanBadge(status = laporan.status)
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = laporan.judul,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        val namaPelapor = laporan.pelapor?.username ?: "Warga"
+                        val waktu = DateFormatter.formatWaktuRingkas(laporan.dibuatPada)
+                        Text(
+                            text = "$namaPelapor · $waktu",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Normal,
+                            color = Color.White.copy(alpha = 0.85f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(modifier = Modifier.size(10.dp))
+                    UpvoteChip(
+                        jumlahVoting = laporan.jumlahVoting,
+                        sudahVoting = laporan.sudahVoting,
+                        isInteractive = isWarga,
+                        isLoading = isVotingLoading,
+                        onToggleClick = onToggleUpvote,
+                        onDarkOverlay = true
+                    )
+                }
+            }
+        }
     }
 }
