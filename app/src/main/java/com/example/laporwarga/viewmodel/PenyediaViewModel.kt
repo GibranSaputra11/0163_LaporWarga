@@ -18,5 +18,8 @@ object PenyediaViewModel {
         initializer {
             AkunViewModel(aplikasiLaporWarga().container.repositoryLaporWarga)
         }
+        initializer {
+            BerandaViewModel(aplikasiLaporWarga().container.repositoryLaporWarga)
+        }
     }
 }
