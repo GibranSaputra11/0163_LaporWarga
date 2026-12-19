@@ -2,11 +2,14 @@ package com.example.laporwarga.repositori
 
 import com.example.laporwarga.apiservice.ServiceApiLaporWarga
 import com.example.laporwarga.modeldata.ApiMessageResponse
+import com.example.laporwarga.modeldata.KategoriListResponse
+import com.example.laporwarga.modeldata.LaporanListResponse
 import com.example.laporwarga.modeldata.LoginRequest
 import com.example.laporwarga.modeldata.LoginResponse
 import com.example.laporwarga.modeldata.ProfilResponse
 import com.example.laporwarga.modeldata.RegisterRequest
 import com.example.laporwarga.modeldata.RegisterResponse
+import com.example.laporwarga.modeldata.VotingToggleResponse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.Json
@@ -19,6 +22,14 @@ interface RepositoryLaporWarga {
     suspend fun register(request: RegisterRequest): Response<RegisterResponse>
     suspend fun login(request: LoginRequest): Response<LoginResponse>
     suspend fun getProfil(): Response<ProfilResponse>
+
+    suspend fun getKategori(): Response<KategoriListResponse>
+    suspend fun getDaftarLaporan(
+        search: String? = null,
+        kategoriId: Int? = null,
+        sort: String = "terbaru"
+    ): Response<LaporanListResponse>
+    suspend fun toggleVoting(laporanId: Int): Response<VotingToggleResponse>
 
     suspend fun saveSession(session: UserSession)
     suspend fun logout()
@@ -44,6 +55,19 @@ class JaringanRepositoryLaporWarga(
 
     override suspend fun getProfil(): Response<ProfilResponse> =
         serviceApi.getProfil()
+
+    override suspend fun getKategori(): Response<KategoriListResponse> =
+        serviceApi.getKategori()
+
+    override suspend fun getDaftarLaporan(
+        search: String?,
+        kategoriId: Int?,
+        sort: String
+    ): Response<LaporanListResponse> =
+        serviceApi.getDaftarLaporan(search = search, kategoriId = kategoriId, sort = sort)
+
+    override suspend fun toggleVoting(laporanId: Int): Response<VotingToggleResponse> =
+        serviceApi.toggleVoting(laporanId)
 
     override suspend fun saveSession(session: UserSession) {
         sessionManager.saveSession(session)
