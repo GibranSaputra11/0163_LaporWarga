@@ -161,3 +161,15 @@ data class VotingToggleResponse(
     val message: String = "",
     val data: VotingToggleData? = null
 )
+
+@Serializable
+data class KomentarRequest(
+    @SerialName("isi_komentar")
+    val isiKomentar: String
+)
+
+@Serializable
+data class KomentarCreateResponse(
+    val message: String = "",
+    val data: KomentarDto? = null
+)
