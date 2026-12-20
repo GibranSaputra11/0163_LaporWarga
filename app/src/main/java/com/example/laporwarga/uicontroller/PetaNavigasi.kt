@@ -8,15 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.PostAdd
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -57,6 +51,7 @@ import com.example.laporwarga.uicontroller.route.DestinasiRegister
 import com.example.laporwarga.uicontroller.route.DestinasiTambah
 import com.example.laporwarga.view.HalamanAkunScreen
 import com.example.laporwarga.view.HalamanBerandaScreen
+import com.example.laporwarga.view.HalamanDetailLaporanScreen
 import com.example.laporwarga.view.HalamanLoginScreen
 import com.example.laporwarga.view.HalamanRegisterScreen
 import com.example.laporwarga.view.components.BottomNavLaporWarga
@@ -194,38 +189,11 @@ fun LaporWargaApp(
                         type = NavType.IntType
                     }
                 )
-            ) { backStackEntry ->
-                val laporanId = backStackEntry.arguments?.getInt(DestinasiDetailLaporan.laporanIdArg) ?: 0
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    EmptyStateView(
-                        title = "Detail Laporan #$laporanId",
-                        subtitle = "Tampilan Detail Laporan & Diskusi akan dilengkapi pada tahap berikutnya.",
-                        icon = Icons.Rounded.Description
-                    )
-                    Button(
-                        onClick = { navController.navigateUp() },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = NavyPrimary,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = null
-                        )
-                        Text(
-                            text = stringResource(R.string.btn_kembali),
-                            modifier = Modifier.padding(start = 6.dp)
-                        )
-                    }
-                }
+            ) {
+                HalamanDetailLaporanScreen(
+                    session = currentSession,
+                    onNavigateBack = { navController.navigateUp() }
+                )
             }
 
             composable(DestinasiTambah.route) {
