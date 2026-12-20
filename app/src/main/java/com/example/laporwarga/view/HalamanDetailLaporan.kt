@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -31,13 +35,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.LaporanDetailDto
+import com.example.laporwarga.ui.theme.BorderLight
+import com.example.laporwarga.ui.theme.NavyContainer
 import com.example.laporwarga.ui.theme.NavyPrimary
+import com.example.laporwarga.ui.theme.SurfaceWhite
 import com.example.laporwarga.ui.theme.TealAccent
+import com.example.laporwarga.ui.theme.TextEditorial
+import com.example.laporwarga.ui.theme.TextMuted
+import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.util.DateFormatter
+import com.example.laporwarga.view.components.BannerTindakLanjutCard
 import com.example.laporwarga.view.components.StatusLaporanBadge
+import com.example.laporwarga.view.components.UpvoteChip
 
 @Composable
 fun DetailHeroFotoHeader(
@@ -149,4 +162,123 @@ fun DetailHeroFotoHeader(
             }
         }
     }
+}
+
+@Composable
+fun DetailInfoPelaporDanDeskripsi(
+    detail: LaporanDetailDto,
+    isWarga: Boolean,
+    isVotingLoading: Boolean,
+    onToggleUpvote: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val namaPelapor = detail.pelapor?.username?.ifBlank { "Warga" } ?: "Warga"
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = SurfaceWhite,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Baris Pelapor & Upvote (hanya username demi privasi)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(NavyContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = getInisialNama(namaPelapor),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = NavyPrimary
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = "Dilaporkan oleh",
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            fontWeight = FontWeight.Normal,
+                            color = TextMuted
+                        )
+                        Text(
+                            text = namaPelapor,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.size(10.dp))
+
+                UpvoteChip(
+                    jumlahVoting = detail.jumlahVoting,
+                    sudahVoting = detail.sudahVoting,
+                    isInteractive = isWarga,
+                    isLoading = isVotingLoading,
+                    onToggleClick = onToggleUpvote,
+                    showLabelDukungan = true
+                )
+            }
+
+            // Level 1: Kartu Pengumuman Resmi Dua-Nada (hanya tampil jika tersedia)
+            val tindakLanjut = detail.tindakLanjut
+            if (tindakLanjut != null) {
+                BannerTindakLanjutCard(tindakLanjut = tindakLanjut)
+            }
+
+            // Level 2: Area Baca Editorial (DESKRIPSI MASALAH)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(3.dp)
+                            .height(13.dp)
+                            .clip(CircleShape)
+                            .background(TealAccent)
+                    )
+                    Text(
+                        text = stringResource(R.string.label_deskripsi_masalah),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.sp,
+                            letterSpacing = 0.6.sp
+                        ),
+                        fontWeight = FontWeight.Bold,
+                        color = TextMuted
+                    )
+                }
+
+                Text(
+                    text = detail.deskripsi,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        lineHeight = 20.sp
+                    ),
+                    color = TextEditorial
+                )
+            }
+        }
+    }
+    HorizontalDivider(thickness = 1.dp, color = BorderLight)
 }
