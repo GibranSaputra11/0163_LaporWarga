@@ -3,6 +3,9 @@ package com.example.laporwarga.repositori
 import com.example.laporwarga.apiservice.ServiceApiLaporWarga
 import com.example.laporwarga.modeldata.ApiMessageResponse
 import com.example.laporwarga.modeldata.KategoriListResponse
+import com.example.laporwarga.modeldata.KomentarCreateResponse
+import com.example.laporwarga.modeldata.KomentarRequest
+import com.example.laporwarga.modeldata.LaporanDetailResponse
 import com.example.laporwarga.modeldata.LaporanListResponse
 import com.example.laporwarga.modeldata.LoginRequest
 import com.example.laporwarga.modeldata.LoginResponse
@@ -30,6 +33,8 @@ interface RepositoryLaporWarga {
         sort: String = "terbaru"
     ): Response<LaporanListResponse>
     suspend fun toggleVoting(laporanId: Int): Response<VotingToggleResponse>
+    suspend fun getDetailLaporan(laporanId: Int): Response<LaporanDetailResponse>
+    suspend fun kirimKomentar(laporanId: Int, request: KomentarRequest): Response<KomentarCreateResponse>
 
     suspend fun saveSession(session: UserSession)
     suspend fun logout()
@@ -68,6 +73,15 @@ class JaringanRepositoryLaporWarga(
 
     override suspend fun toggleVoting(laporanId: Int): Response<VotingToggleResponse> =
         serviceApi.toggleVoting(laporanId)
+
+    override suspend fun getDetailLaporan(laporanId: Int): Response<LaporanDetailResponse> =
+        serviceApi.getDetailLaporan(laporanId)
+
+    override suspend fun kirimKomentar(
+        laporanId: Int,
+        request: KomentarRequest
+    ): Response<KomentarCreateResponse> =
+        serviceApi.kirimKomentar(laporanId, request)
 
     override suspend fun saveSession(session: UserSession) {
         sessionManager.saveSession(session)
