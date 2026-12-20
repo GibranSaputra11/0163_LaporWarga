@@ -1,6 +1,9 @@
 package com.example.laporwarga.apiservice
 
 import com.example.laporwarga.modeldata.KategoriListResponse
+import com.example.laporwarga.modeldata.KomentarCreateResponse
+import com.example.laporwarga.modeldata.KomentarRequest
+import com.example.laporwarga.modeldata.LaporanDetailResponse
 import com.example.laporwarga.modeldata.LaporanListResponse
 import com.example.laporwarga.modeldata.LoginRequest
 import com.example.laporwarga.modeldata.LoginResponse
@@ -43,4 +46,13 @@ interface ServiceApiLaporWarga {
 
     @POST("laporan/{id}/voting")
     suspend fun toggleVoting(@Path("id") laporanId: Int): Response<VotingToggleResponse>
+
+    @GET("laporan/{id}")
+    suspend fun getDetailLaporan(@Path("id") laporanId: Int): Response<LaporanDetailResponse>
+
+    @POST("laporan/{id}/komentar")
+    suspend fun kirimKomentar(
+        @Path("id") laporanId: Int,
+        @Body request: KomentarRequest
+    ): Response<KomentarCreateResponse>
 }
