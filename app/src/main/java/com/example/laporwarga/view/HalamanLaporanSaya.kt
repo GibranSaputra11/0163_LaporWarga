@@ -1,32 +1,50 @@
 package com.example.laporwarga.view
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.laporwarga.R
+import com.example.laporwarga.modeldata.LaporanRingkasDto
 import com.example.laporwarga.modeldata.RingkasanStatusDto
 import com.example.laporwarga.ui.theme.BorderLight
+import com.example.laporwarga.ui.theme.ErrorBg
+import com.example.laporwarga.ui.theme.ErrorBorder
+import com.example.laporwarga.ui.theme.ErrorText
+import com.example.laporwarga.ui.theme.NavyBorder
 import com.example.laporwarga.ui.theme.NavyContainer
 import com.example.laporwarga.ui.theme.NavyPrimary
 import com.example.laporwarga.ui.theme.StatusDiprosesBg
@@ -37,9 +55,13 @@ import com.example.laporwarga.ui.theme.StatusMenungguBg
 import com.example.laporwarga.ui.theme.StatusMenungguText
 import com.example.laporwarga.ui.theme.StatusSelesaiBg
 import com.example.laporwarga.ui.theme.StatusSelesaiText
+import com.example.laporwarga.ui.theme.SurfaceVariantLight
 import com.example.laporwarga.ui.theme.SurfaceWhite
 import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
+import com.example.laporwarga.ui.theme.TextSecondary
+import com.example.laporwarga.util.DateFormatter
+import com.example.laporwarga.view.components.StatusLaporanBadge
 
 @Composable
 fun LaporanSayaHeaderRingkasan(
@@ -165,6 +187,201 @@ private fun KotakRingkasanStatus(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+@Composable
+fun KartuLaporanPribadi(
+    laporan: LaporanRingkasDto,
+    onCardClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onHapusClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bisaDiubah = laporan.status.equals("MENUNGGU", ignoreCase = true)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onCardClick() },
+        shape = RoundedCornerShape(16.dp),
+        color = SurfaceWhite,
+        border = BorderStroke(1.dp, BorderLight)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(84.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(SurfaceVariantLight)
+                ) {
+                    AsyncImage(
+                        model = laporan.fotoUrl,
+                        contentDescription = laporan.judul,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(84.dp)
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = laporan.namaKategori.ifBlank { "Umum" },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(end = 6.dp)
+                        )
+                        StatusLaporanBadge(status = laporan.status)
+                    }
+
+                    Text(
+                        text = laporan.judul,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.LocationOn,
+                            contentDescription = null,
+                            tint = TextMuted,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "${laporan.patokanLokasi} · ${DateFormatter.formatWaktuRingkas(laporan.dibuatPada)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(thickness = 1.dp, color = BorderLight)
+
+            if (bisaDiubah) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onEditClick() },
+                        shape = RoundedCornerShape(10.dp),
+                        color = NavyContainer,
+                        border = BorderStroke(1.dp, NavyBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = null,
+                                tint = NavyPrimary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = stringResource(R.string.btn_edit_laporan),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = NavyPrimary
+                            )
+                        }
+                    }
+
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onHapusClick() },
+                        shape = RoundedCornerShape(10.dp),
+                        color = ErrorBg,
+                        border = BorderStroke(1.dp, ErrorBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = null,
+                                tint = ErrorText,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.size(5.dp))
+                            Text(
+                                text = stringResource(R.string.btn_hapus),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = ErrorText
+                            )
+                        }
+                    }
+                }
+            } else {
+                val pesanKunci = when (laporan.status.uppercase()) {
+                    "DIPROSES" -> stringResource(R.string.status_terkunci_diproses)
+                    "SELESAI" -> stringResource(R.string.status_terkunci_selesai)
+                    else -> stringResource(R.string.status_terkunci_ditolak)
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(SurfaceVariantLight)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = TextMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = pesanKunci,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Normal,
+                        color = TextMuted
+                    )
+                }
+            }
         }
     }
 }
