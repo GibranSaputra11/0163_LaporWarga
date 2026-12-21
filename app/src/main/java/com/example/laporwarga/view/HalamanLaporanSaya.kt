@@ -6,16 +6,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LocationOn
@@ -61,7 +66,11 @@ import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.ui.theme.TextSecondary
 import com.example.laporwarga.util.DateFormatter
+import com.example.laporwarga.view.components.EmptyStateView
+import com.example.laporwarga.view.components.ErrorStateView
+import com.example.laporwarga.view.components.LoadingStateView
 import com.example.laporwarga.view.components.StatusLaporanBadge
+import com.example.laporwarga.viewmodel.StatusUiLaporanSaya
 
 @Composable
 fun LaporanSayaHeaderRingkasan(
@@ -380,6 +389,62 @@ fun KartuLaporanPribadi(
                         fontWeight = FontWeight.Normal,
                         color = TextMuted
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LaporanSayaBody(
+    statusUi: StatusUiLaporanSaya,
+    onRetry: () -> Unit,
+    onCardClick: (Int) -> Unit,
+    onEditClick: (Int) -> Unit,
+    onHapusClick: (LaporanRingkasDto) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        when (statusUi) {
+            is StatusUiLaporanSaya.Loading -> {
+                LoadingStateView(
+                    message = "Memuat daftar laporan Anda...",
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+            is StatusUiLaporanSaya.Error -> {
+                ErrorStateView(
+                    message = statusUi.message,
+                    onRetry = onRetry,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+            is StatusUiLaporanSaya.Success -> {
+                if (statusUi.daftarLaporan.isEmpty()) {
+                    EmptyStateView(
+                        title = stringResource(R.string.empty_laporan_saya),
+                        subtitle = "Gunakan menu Tambah di bawah untuk melaporkan masalah lingkungan sekitar dusun.",
+                        icon = Icons.AutoMirrored.Rounded.Assignment,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = statusUi.daftarLaporan,
+                            key = { it.laporanId }
+                        ) { laporan ->
+                            KartuLaporanPribadi(
+                                laporan = laporan,
+                                onCardClick = { onCardClick(laporan.laporanId) },
+                                onEditClick = { onEditClick(laporan.laporanId) },
+                                onHapusClick = { onHapusClick(laporan) }
+                            )
+                        }
+                    }
                 }
             }
         }
