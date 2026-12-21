@@ -28,5 +28,17 @@ object PenyediaViewModel {
                 repository = aplikasiLaporWarga().container.repositoryLaporWarga
             )
         }
+        initializer {
+            TambahLaporanViewModel(aplikasiLaporWarga().container.repositoryLaporWarga)
+        }
+        initializer {
+            EditLaporanViewModel(
+                savedStateHandle = this.createSavedStateHandle(),
+                repository = aplikasiLaporWarga().container.repositoryLaporWarga
+            )
+        }
+        initializer {
+            LaporanSayaViewModel(aplikasiLaporWarga().container.repositoryLaporWarga)
+        }
     }
 }
