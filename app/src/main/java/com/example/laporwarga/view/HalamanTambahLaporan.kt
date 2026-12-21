@@ -22,6 +22,9 @@ import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -50,7 +53,6 @@ import com.example.laporwarga.modeldata.KategoriDto
 import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.ErrorRed
 import com.example.laporwarga.ui.theme.InputBorder
-import com.example.laporwarga.ui.theme.NavyBorder
 import com.example.laporwarga.ui.theme.NavyContainer
 import com.example.laporwarga.ui.theme.NavyPrimary
 import com.example.laporwarga.ui.theme.SurfaceWhite
@@ -426,5 +428,72 @@ fun FormIsianLaporan(
             ),
             modifier = Modifier.fillMaxWidth()
         )
+    }
+}
+
+@Composable
+fun FormLaporanBody(
+    formState: FormLaporanState,
+    daftarKategori: List<KategoriDto>,
+    isSubmitting: Boolean,
+    submitButtonLabel: String,
+    onPickFotoClick: () -> Unit,
+    onJudulChange: (String) -> Unit,
+    onKategoriSelect: (Int) -> Unit,
+    onPatokanLokasiChange: (String) -> Unit,
+    onDeskripsiChange: (String) -> Unit,
+    onSubmitClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        AreaFotoBuktiPicker(
+            selectedFotoUri = formState.selectedFotoUri,
+            existingFotoUrl = formState.existingFotoUrl,
+            selectedFotoName = formState.selectedFotoName,
+            fotoError = formState.fotoError,
+            enabled = !isSubmitting,
+            onPickFotoClick = onPickFotoClick
+        )
+
+        FormIsianLaporan(
+            formState = formState,
+            daftarKategori = daftarKategori,
+            enabled = !isSubmitting,
+            onJudulChange = onJudulChange,
+            onKategoriSelect = onKategoriSelect,
+            onPatokanLokasiChange = onPatokanLokasiChange,
+            onDeskripsiChange = onDeskripsiChange
+        )
+
+        Button(
+            onClick = onSubmitClick,
+            enabled = !isSubmitting,
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = TealAccent,
+                contentColor = Color.White
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+        ) {
+            if (isSubmitting) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp)
+                )
+            } else {
+                Text(
+                    text = submitButtonLabel,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
     }
 }
