@@ -16,11 +16,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,18 +37,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.laporwarga.R
+import com.example.laporwarga.modeldata.FormLaporanState
+import com.example.laporwarga.modeldata.KategoriDto
+import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.ErrorRed
+import com.example.laporwarga.ui.theme.InputBorder
+import com.example.laporwarga.ui.theme.NavyBorder
+import com.example.laporwarga.ui.theme.NavyContainer
+import com.example.laporwarga.ui.theme.NavyPrimary
+import com.example.laporwarga.ui.theme.SurfaceWhite
 import com.example.laporwarga.ui.theme.TealAccent
 import com.example.laporwarga.ui.theme.TealContainer
 import com.example.laporwarga.ui.theme.TealSoftBg
 import com.example.laporwarga.ui.theme.TealText
 import com.example.laporwarga.ui.theme.TextMuted
+import com.example.laporwarga.ui.theme.TextPrimary
+import com.example.laporwarga.ui.theme.TextSecondary
 
 @Composable
 fun AreaFotoBuktiPicker(
@@ -211,5 +228,203 @@ fun AreaFotoBuktiPicker(
                 modifier = Modifier.padding(start = 4.dp)
             )
         }
+    }
+}
+
+@Composable
+fun GridPilihKategori(
+    daftarKategori: List<KategoriDto>,
+    selectedKategoriId: Int?,
+    kategoriError: String?,
+    enabled: Boolean,
+    onSelectKategori: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.label_kategori_masalah),
+            style = MaterialTheme.typography.labelLarge,
+            color = TextPrimary
+        )
+
+        val rows = daftarKategori.chunked(2)
+        rows.forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                pair.forEach { kategori ->
+                    val isSelected = selectedKategoriId == kategori.kategoriId
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(enabled = enabled) { onSelectKategori(kategori.kategoriId) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSelected) NavyContainer else SurfaceWhite,
+                        border = BorderStroke(
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) NavyPrimary else BorderLight
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = NavyPrimary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Text(
+                                text = kategori.namaKategori,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) NavyPrimary else TextSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+                if (pair.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+
+        if (!kategoriError.isNullOrBlank()) {
+            Text(
+                text = kategoriError,
+                style = MaterialTheme.typography.bodySmall,
+                color = ErrorRed,
+                modifier = Modifier.padding(start = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun FormIsianLaporan(
+    formState: FormLaporanState,
+    daftarKategori: List<KategoriDto>,
+    enabled: Boolean,
+    onJudulChange: (String) -> Unit,
+    onKategoriSelect: (Int) -> Unit,
+    onPatokanLokasiChange: (String) -> Unit,
+    onDeskripsiChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        OutlinedTextField(
+            value = formState.judul,
+            onValueChange = onJudulChange,
+            label = { Text(stringResource(R.string.label_judul_laporan)) },
+            placeholder = { Text("Contoh: Lampu jalan mati di pertigaan", color = TextMuted) },
+            isError = formState.judulError != null,
+            supportingText = formState.judulError?.let { err -> { Text(err) } },
+            singleLine = true,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next
+            ),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = NavyPrimary,
+                unfocusedBorderColor = InputBorder,
+                focusedContainerColor = SurfaceWhite,
+                unfocusedContainerColor = SurfaceWhite
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        GridPilihKategori(
+            daftarKategori = daftarKategori,
+            selectedKategoriId = formState.kategoriId,
+            kategoriError = formState.kategoriError,
+            enabled = enabled,
+            onSelectKategori = onKategoriSelect
+        )
+
+        OutlinedTextField(
+            value = formState.patokanLokasi,
+            onValueChange = onPatokanLokasiChange,
+            label = { Text(stringResource(R.string.label_patokan_lokasi)) },
+            placeholder = { Text("Contoh: Depan Pos Ronda RT 02 / RW 01", color = TextMuted) },
+            leadingIcon = {
+                Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = TextMuted)
+            },
+            isError = formState.patokanLokasiError != null,
+            supportingText = formState.patokanLokasiError?.let { err -> { Text(err) } },
+            singleLine = true,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next
+            ),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = NavyPrimary,
+                unfocusedBorderColor = InputBorder,
+                focusedContainerColor = SurfaceWhite,
+                unfocusedContainerColor = SurfaceWhite
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = formState.deskripsi,
+            onValueChange = onDeskripsiChange,
+            label = { Text(stringResource(R.string.label_deskripsi)) },
+            placeholder = {
+                Text("Jelaskan kondisi masalah lingkungan secara singkat dan jelas...", color = TextMuted)
+            },
+            isError = formState.deskripsiError != null,
+            supportingText = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = formState.deskripsiError.orEmpty(),
+                        color = ErrorRed,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "${formState.deskripsi.length} / 300",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextMuted
+                    )
+                }
+            },
+            minLines = 4,
+            maxLines = 6,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Default
+            ),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = NavyPrimary,
+                unfocusedBorderColor = InputBorder,
+                focusedContainerColor = SurfaceWhite,
+                unfocusedContainerColor = SurfaceWhite
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
