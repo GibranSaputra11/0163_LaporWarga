@@ -25,12 +25,22 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,10 +51,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.LaporanRingkasDto
 import com.example.laporwarga.modeldata.RingkasanStatusDto
+import com.example.laporwarga.ui.theme.BgGray
 import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.ErrorBg
 import com.example.laporwarga.ui.theme.ErrorBorder
@@ -66,11 +78,92 @@ import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.ui.theme.TextSecondary
 import com.example.laporwarga.util.DateFormatter
+import com.example.laporwarga.view.components.DialogKonfirmasiAksi
 import com.example.laporwarga.view.components.EmptyStateView
 import com.example.laporwarga.view.components.ErrorStateView
 import com.example.laporwarga.view.components.LoadingStateView
 import com.example.laporwarga.view.components.StatusLaporanBadge
+import com.example.laporwarga.viewmodel.LaporanSayaViewModel
+import com.example.laporwarga.viewmodel.PenyediaViewModel
 import com.example.laporwarga.viewmodel.StatusUiLaporanSaya
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanLaporanSayaScreen(
+    onNavigateToDetail: (Int) -> Unit,
+    onNavigateToEdit: (Int) -> Unit,
+    initialBannerMessage: String? = null,
+    refreshTrigger: Int = 0,
+    onBannerMessageConsumed: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: LaporanSayaViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val statusUi = viewModel.statusUi
+    val ringkasan = (statusUi as? StatusUiLaporanSaya.Success)?.ringkasan ?: RingkasanStatusDto()
+    var laporanUntukDihapus by remember { mutableStateOf<LaporanRingkasDto?>(null) }
+
+    LaunchedEffect(refreshTrigger) {
+        if (refreshTrigger > 0) {
+            viewModel.loadLaporanSaya(fromRefresh = true)
+        }
+    }
+
+    LaunchedEffect(initialBannerMessage) {
+        if (!initialBannerMessage.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(initialBannerMessage)
+            onBannerMessageConsumed()
+        }
+    }
+
+    LaunchedEffect(viewModel.snackbarMessage) {
+        val msg = viewModel.snackbarMessage
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.consumeSnackbarMessage()
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = BgGray,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            LaporanSayaHeaderRingkasan(ringkasan = ringkasan)
+        }
+    ) { innerPadding ->
+        PullToRefreshBox(
+            isRefreshing = viewModel.isRefreshing,
+            onRefresh = { viewModel.loadLaporanSaya(fromRefresh = true) },
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+        ) {
+            LaporanSayaBody(
+                statusUi = statusUi,
+                onRetry = { viewModel.loadLaporanSaya() },
+                onCardClick = onNavigateToDetail,
+                onEditClick = onNavigateToEdit,
+                onHapusClick = { laporan -> laporanUntukDihapus = laporan }
+            )
+        }
+    }
+
+    laporanUntukDihapus?.let { target ->
+        DialogKonfirmasiAksi(
+            title = stringResource(R.string.dialog_hapus_laporan_title),
+            message = stringResource(R.string.dialog_hapus_laporan_msg),
+            confirmText = stringResource(R.string.dialog_ya_hapus),
+            isProcessing = viewModel.isDeleting,
+            onConfirm = {
+                viewModel.hapusLaporan(target.laporanId) {
+                    laporanUntukDihapus = null
+                }
+            },
+            onDismiss = { laporanUntukDihapus = null }
+        )
+    }
+}
 
 @Composable
 fun LaporanSayaHeaderRingkasan(
