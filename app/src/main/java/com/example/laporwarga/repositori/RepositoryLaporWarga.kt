@@ -7,15 +7,18 @@ import com.example.laporwarga.modeldata.KomentarCreateResponse
 import com.example.laporwarga.modeldata.KomentarRequest
 import com.example.laporwarga.modeldata.LaporanDetailResponse
 import com.example.laporwarga.modeldata.LaporanListResponse
+import com.example.laporwarga.modeldata.LaporanSingleResponse
 import com.example.laporwarga.modeldata.LoginRequest
 import com.example.laporwarga.modeldata.LoginResponse
 import com.example.laporwarga.modeldata.ProfilResponse
 import com.example.laporwarga.modeldata.RegisterRequest
 import com.example.laporwarga.modeldata.RegisterResponse
 import com.example.laporwarga.modeldata.VotingToggleResponse
+import com.example.laporwarga.util.MultipartHelper.toPlainTextBody
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.Json
+import okhttp3.MultipartBody
 import retrofit2.Response
 
 interface RepositoryLaporWarga {
@@ -35,6 +38,23 @@ interface RepositoryLaporWarga {
     suspend fun toggleVoting(laporanId: Int): Response<VotingToggleResponse>
     suspend fun getDetailLaporan(laporanId: Int): Response<LaporanDetailResponse>
     suspend fun kirimKomentar(laporanId: Int, request: KomentarRequest): Response<KomentarCreateResponse>
+    suspend fun getLaporanSaya(): Response<LaporanListResponse>
+    suspend fun buatLaporan(
+        judul: String,
+        kategoriId: Int,
+        patokanLokasi: String,
+        deskripsi: String,
+        foto: MultipartBody.Part
+    ): Response<LaporanSingleResponse>
+    suspend fun editLaporan(
+        laporanId: Int,
+        judul: String,
+        kategoriId: Int,
+        patokanLokasi: String,
+        deskripsi: String,
+        foto: MultipartBody.Part? = null
+    ): Response<LaporanSingleResponse>
+    suspend fun hapusLaporan(laporanId: Int): Response<ApiMessageResponse>
 
     suspend fun saveSession(session: UserSession)
     suspend fun logout()
@@ -82,6 +102,44 @@ class JaringanRepositoryLaporWarga(
         request: KomentarRequest
     ): Response<KomentarCreateResponse> =
         serviceApi.kirimKomentar(laporanId, request)
+
+    override suspend fun getLaporanSaya(): Response<LaporanListResponse> =
+        serviceApi.getLaporanSaya()
+
+    override suspend fun buatLaporan(
+        judul: String,
+        kategoriId: Int,
+        patokanLokasi: String,
+        deskripsi: String,
+        foto: MultipartBody.Part
+    ): Response<LaporanSingleResponse> =
+        serviceApi.buatLaporan(
+            judul = judul.toPlainTextBody(),
+            kategoriId = kategoriId.toString().toPlainTextBody(),
+            patokanLokasi = patokanLokasi.toPlainTextBody(),
+            deskripsi = deskripsi.toPlainTextBody(),
+            foto = foto
+        )
+
+    override suspend fun editLaporan(
+        laporanId: Int,
+        judul: String,
+        kategoriId: Int,
+        patokanLokasi: String,
+        deskripsi: String,
+        foto: MultipartBody.Part?
+    ): Response<LaporanSingleResponse> =
+        serviceApi.editLaporan(
+            laporanId = laporanId,
+            judul = judul.toPlainTextBody(),
+            kategoriId = kategoriId.toString().toPlainTextBody(),
+            patokanLokasi = patokanLokasi.toPlainTextBody(),
+            deskripsi = deskripsi.toPlainTextBody(),
+            foto = foto
+        )
+
+    override suspend fun hapusLaporan(laporanId: Int): Response<ApiMessageResponse> =
+        serviceApi.hapusLaporan(laporanId)
 
     override suspend fun saveSession(session: UserSession) {
         sessionManager.saveSession(session)
