@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.PostAdd
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -19,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,6 +43,7 @@ import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.uicontroller.route.DestinasiAkun
 import com.example.laporwarga.uicontroller.route.DestinasiBeranda
 import com.example.laporwarga.uicontroller.route.DestinasiDetailLaporan
+import com.example.laporwarga.uicontroller.route.DestinasiEditLaporan
 import com.example.laporwarga.uicontroller.route.DestinasiKelola
 import com.example.laporwarga.uicontroller.route.DestinasiLaporanSaya
 import com.example.laporwarga.uicontroller.route.DestinasiLogin
@@ -52,8 +52,11 @@ import com.example.laporwarga.uicontroller.route.DestinasiTambah
 import com.example.laporwarga.view.HalamanAkunScreen
 import com.example.laporwarga.view.HalamanBerandaScreen
 import com.example.laporwarga.view.HalamanDetailLaporanScreen
+import com.example.laporwarga.view.HalamanEditLaporanScreen
+import com.example.laporwarga.view.HalamanLaporanSayaScreen
 import com.example.laporwarga.view.HalamanLoginScreen
 import com.example.laporwarga.view.HalamanRegisterScreen
+import com.example.laporwarga.view.HalamanTambahLaporanScreen
 import com.example.laporwarga.view.components.BottomNavLaporWarga
 import com.example.laporwarga.view.components.EmptyStateView
 import com.example.laporwarga.view.components.PeranPillBadge
@@ -69,6 +72,8 @@ fun LaporWargaApp(
 
     var initialRoute by remember { mutableStateOf<String?>(null) }
     var loginBannerMessage by remember { mutableStateOf<String?>(null) }
+    var laporanSayaBannerMessage by remember { mutableStateOf<String?>(null) }
+    var laporanSayaRefreshKey by remember { mutableIntStateOf(0) }
 
     val currentSession by repository.sessionFlow.collectAsState(initial = UserSession())
     val isSessionExpired by repository.sessionExpired.collectAsState()
@@ -197,20 +202,48 @@ fun LaporWargaApp(
             }
 
             composable(DestinasiTambah.route) {
-                TabPlaceholderScreen(
-                    title = stringResource(R.string.tambah_laporan_title),
-                    subtitle = "Formulir unggah foto bukti dan buat laporan khusus Warga.",
-                    isPakDukuh = currentSession.isPakDukuh,
-                    icon = Icons.Rounded.PostAdd
+                HalamanTambahLaporanScreen(
+                    onLaporanBerhasilDikirim = { successMsg ->
+                        laporanSayaBannerMessage = successMsg
+                        laporanSayaRefreshKey += 1
+                        navController.navigate(DestinasiLaporanSaya.route) {
+                            popUpTo(DestinasiBeranda.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
                 )
             }
 
             composable(DestinasiLaporanSaya.route) {
-                TabPlaceholderScreen(
-                    title = stringResource(R.string.laporan_saya_title),
-                    subtitle = "Daftar laporan pribadi beserta kontrol Edit & Hapus saat Menunggu.",
-                    isPakDukuh = currentSession.isPakDukuh,
-                    icon = Icons.AutoMirrored.Rounded.Assignment
+                HalamanLaporanSayaScreen(
+                    initialBannerMessage = laporanSayaBannerMessage,
+                    refreshTrigger = laporanSayaRefreshKey,
+                    onBannerMessageConsumed = { laporanSayaBannerMessage = null },
+                    onNavigateToDetail = { laporanId ->
+                        navController.navigate(DestinasiDetailLaporan.createRoute(laporanId))
+                    },
+                    onNavigateToEdit = { laporanId ->
+                        navController.navigate(DestinasiEditLaporan.createRoute(laporanId))
+                    }
+                )
+            }
+
+            composable(
+                route = DestinasiEditLaporan.routeWithArgs,
+                arguments = listOf(
+                    navArgument(DestinasiEditLaporan.laporanIdArg) {
+                        type = NavType.IntType
+                    }
+                )
+            ) {
+                HalamanEditLaporanScreen(
+                    onNavigateBack = { navController.navigateUp() },
+                    onEditSuccess = { successMsg ->
+                        laporanSayaBannerMessage = successMsg
+                        laporanSayaRefreshKey += 1
+                        navController.popBackStack()
+                    }
                 )
             }
 
