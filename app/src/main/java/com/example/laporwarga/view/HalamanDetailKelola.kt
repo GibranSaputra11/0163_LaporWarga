@@ -13,8 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -25,14 +29,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.LaporanRingkasDto
+import com.example.laporwarga.modeldata.PelaporDto
 import com.example.laporwarga.ui.theme.BorderLight
+import com.example.laporwarga.ui.theme.NavyBorder
+import com.example.laporwarga.ui.theme.NavyContainer
+import com.example.laporwarga.ui.theme.NavyPrimary
 import com.example.laporwarga.ui.theme.SurfaceVariantLight
 import com.example.laporwarga.ui.theme.SurfaceWhite
 import com.example.laporwarga.ui.theme.TealSoftBg
@@ -191,6 +203,107 @@ fun KartuRingkasanLaporanKelola(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun KartuIdentitasPelaporPrivat(
+    pelapor: PelaporDto?,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = NavyContainer,
+        border = BorderStroke(1.dp, NavyBorder)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Shield,
+                    contentDescription = null,
+                    tint = NavyPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = stringResource(R.string.section_identitas_pelapor),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = NavyPrimary
+                )
+            }
+
+            HorizontalDivider(thickness = 1.dp, color = NavyBorder)
+
+            BarisInfoPelapor(
+                icon = Icons.Rounded.Person,
+                label = stringResource(R.string.label_username),
+                value = pelapor?.username?.ifBlank { "-" } ?: "-",
+                valueColor = TextPrimary
+            )
+            BarisInfoPelapor(
+                icon = Icons.Rounded.Phone,
+                label = stringResource(R.string.label_no_telepon),
+                value = pelapor?.noTelepon?.ifBlank { "-" } ?: "-",
+                valueColor = TealText,
+                valueBold = true
+            )
+            BarisInfoPelapor(
+                icon = Icons.Rounded.Home,
+                label = stringResource(R.string.label_alamat),
+                value = pelapor?.alamat?.ifBlank { "-" } ?: "-",
+                valueColor = TextPrimary
+            )
+        }
+    }
+}
+
+@Composable
+private fun BarisInfoPelapor(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    valueColor: Color,
+    valueBold: Boolean = false
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = NavyPrimary,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(16.dp)
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Normal,
+                color = TextMuted
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (valueBold) FontWeight.Bold else FontWeight.Medium,
+                color = valueColor
+            )
         }
     }
 }
