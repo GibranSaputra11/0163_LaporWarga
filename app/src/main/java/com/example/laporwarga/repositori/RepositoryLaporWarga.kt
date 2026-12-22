@@ -3,6 +3,7 @@ package com.example.laporwarga.repositori
 import com.example.laporwarga.apiservice.ServiceApiLaporWarga
 import com.example.laporwarga.modeldata.ApiMessageResponse
 import com.example.laporwarga.modeldata.KategoriListResponse
+import com.example.laporwarga.modeldata.KelolaListResponse
 import com.example.laporwarga.modeldata.KomentarCreateResponse
 import com.example.laporwarga.modeldata.KomentarRequest
 import com.example.laporwarga.modeldata.LaporanDetailResponse
@@ -13,6 +14,9 @@ import com.example.laporwarga.modeldata.LoginResponse
 import com.example.laporwarga.modeldata.ProfilResponse
 import com.example.laporwarga.modeldata.RegisterRequest
 import com.example.laporwarga.modeldata.RegisterResponse
+import com.example.laporwarga.modeldata.TindakLanjutRequest
+import com.example.laporwarga.modeldata.TindakLanjutResponse
+import com.example.laporwarga.modeldata.UpdateStatusRequest
 import com.example.laporwarga.modeldata.VotingToggleResponse
 import com.example.laporwarga.util.MultipartHelper.toPlainTextBody
 import kotlinx.coroutines.flow.Flow
@@ -55,6 +59,13 @@ interface RepositoryLaporWarga {
         foto: MultipartBody.Part? = null
     ): Response<LaporanSingleResponse>
     suspend fun hapusLaporan(laporanId: Int): Response<ApiMessageResponse>
+
+    suspend fun getAntreanKelola(status: String = "MENUNGGU"): Response<KelolaListResponse>
+    suspend fun getDetailKelola(laporanId: Int): Response<LaporanSingleResponse>
+    suspend fun ubahStatusLaporan(laporanId: Int, status: String): Response<LaporanSingleResponse>
+    suspend fun buatTindakLanjut(laporanId: Int, isiCatatan: String): Response<TindakLanjutResponse>
+    suspend fun ubahTindakLanjut(laporanId: Int, isiCatatan: String): Response<TindakLanjutResponse>
+    suspend fun hapusTindakLanjut(laporanId: Int): Response<ApiMessageResponse>
 
     suspend fun saveSession(session: UserSession)
     suspend fun logout()
@@ -140,6 +151,33 @@ class JaringanRepositoryLaporWarga(
 
     override suspend fun hapusLaporan(laporanId: Int): Response<ApiMessageResponse> =
         serviceApi.hapusLaporan(laporanId)
+
+    override suspend fun getAntreanKelola(status: String): Response<KelolaListResponse> =
+        serviceApi.getAntreanKelola(status = status)
+
+    override suspend fun getDetailKelola(laporanId: Int): Response<LaporanSingleResponse> =
+        serviceApi.getDetailKelola(laporanId)
+
+    override suspend fun ubahStatusLaporan(
+        laporanId: Int,
+        status: String
+    ): Response<LaporanSingleResponse> =
+        serviceApi.ubahStatusLaporan(laporanId, UpdateStatusRequest(status = status))
+
+    override suspend fun buatTindakLanjut(
+        laporanId: Int,
+        isiCatatan: String
+    ): Response<TindakLanjutResponse> =
+        serviceApi.buatTindakLanjut(laporanId, TindakLanjutRequest(isiCatatan = isiCatatan))
+
+    override suspend fun ubahTindakLanjut(
+        laporanId: Int,
+        isiCatatan: String
+    ): Response<TindakLanjutResponse> =
+        serviceApi.ubahTindakLanjut(laporanId, TindakLanjutRequest(isiCatatan = isiCatatan))
+
+    override suspend fun hapusTindakLanjut(laporanId: Int): Response<ApiMessageResponse> =
+        serviceApi.hapusTindakLanjut(laporanId)
 
     override suspend fun saveSession(session: UserSession) {
         sessionManager.saveSession(session)
