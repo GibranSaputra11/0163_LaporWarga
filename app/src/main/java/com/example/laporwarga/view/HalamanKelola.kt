@@ -9,16 +9,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.VerifiedUser
@@ -54,7 +57,11 @@ import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.ui.theme.TextSecondary
 import com.example.laporwarga.util.DateFormatter
+import com.example.laporwarga.view.components.EmptyStateView
+import com.example.laporwarga.view.components.ErrorStateView
+import com.example.laporwarga.view.components.LoadingStateView
 import com.example.laporwarga.view.components.PeranPillBadge
+import com.example.laporwarga.viewmodel.StatusUiKelola
 
 private data class TabStatusKelola(
     val kode: String,
@@ -334,6 +341,58 @@ fun KartuAntreanKelola(
                         color = NavyPrimary,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun KelolaAntreanBody(
+    statusUi: StatusUiKelola,
+    onRetry: () -> Unit,
+    onTinjauClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        when (statusUi) {
+            is StatusUiKelola.Loading -> {
+                LoadingStateView(
+                    message = "Memuat antrean laporan...",
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+            is StatusUiKelola.Error -> {
+                ErrorStateView(
+                    message = statusUi.message,
+                    onRetry = onRetry,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+            is StatusUiKelola.Success -> {
+                if (statusUi.daftarLaporan.isEmpty()) {
+                    EmptyStateView(
+                        title = stringResource(R.string.empty_antrean_kelola),
+                        subtitle = "Pilih tab status lain di atas atau tarik ke bawah untuk menyegarkan antrean.",
+                        icon = Icons.AutoMirrored.Rounded.FactCheck,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = statusUi.daftarLaporan,
+                            key = { it.laporanId }
+                        ) { laporan ->
+                            KartuAntreanKelola(
+                                laporan = laporan,
+                                onTinjauClick = { onTinjauClick(laporan.laporanId) }
+                            )
+                        }
+                    }
                 }
             }
         }
