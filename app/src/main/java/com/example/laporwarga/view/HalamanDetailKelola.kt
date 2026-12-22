@@ -2,6 +2,7 @@ package com.example.laporwarga.view
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Person
@@ -20,6 +22,9 @@ import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +50,18 @@ import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.NavyBorder
 import com.example.laporwarga.ui.theme.NavyContainer
 import com.example.laporwarga.ui.theme.NavyPrimary
+import com.example.laporwarga.ui.theme.StatusDiprosesBg
+import com.example.laporwarga.ui.theme.StatusDiprosesDot
+import com.example.laporwarga.ui.theme.StatusDiprosesText
+import com.example.laporwarga.ui.theme.StatusDitolakBg
+import com.example.laporwarga.ui.theme.StatusDitolakDot
+import com.example.laporwarga.ui.theme.StatusDitolakText
+import com.example.laporwarga.ui.theme.StatusMenungguBg
+import com.example.laporwarga.ui.theme.StatusMenungguDot
+import com.example.laporwarga.ui.theme.StatusMenungguText
+import com.example.laporwarga.ui.theme.StatusSelesaiBg
+import com.example.laporwarga.ui.theme.StatusSelesaiDot
+import com.example.laporwarga.ui.theme.StatusSelesaiText
 import com.example.laporwarga.ui.theme.SurfaceVariantLight
 import com.example.laporwarga.ui.theme.SurfaceWhite
 import com.example.laporwarga.ui.theme.TealSoftBg
@@ -304,6 +321,136 @@ private fun BarisInfoPelapor(
                 fontWeight = if (valueBold) FontWeight.Bold else FontWeight.Medium,
                 color = valueColor
             )
+        }
+    }
+}
+
+private data class OpsiStatusLaporan(
+    val kode: String,
+    val labelRes: Int,
+    val bgColor: Color,
+    val textColor: Color,
+    val dotColor: Color
+)
+
+@Composable
+fun BagianPerbaruiStatus(
+    currentStatus: String,
+    selectedStatus: String,
+    isSaving: Boolean,
+    onSelectStatus: (String) -> Unit,
+    onSimpanStatus: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val opsiList = listOf(
+        OpsiStatusLaporan("MENUNGGU", R.string.status_menunggu, StatusMenungguBg, StatusMenungguText, StatusMenungguDot),
+        OpsiStatusLaporan("DIPROSES", R.string.status_diproses, StatusDiprosesBg, StatusDiprosesText, StatusDiprosesDot),
+        OpsiStatusLaporan("SELESAI", R.string.status_selesai, StatusSelesaiBg, StatusSelesaiText, StatusSelesaiDot),
+        OpsiStatusLaporan("DITOLAK", R.string.status_ditolak, StatusDitolakBg, StatusDitolakText, StatusDitolakDot)
+    )
+    val adaPerubahan = !currentStatus.equals(selectedStatus, ignoreCase = true)
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = SurfaceWhite,
+        border = BorderStroke(1.dp, BorderLight)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.section_perbarui_status),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
+
+            opsiList.chunked(2).forEach { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    pair.forEach { opsi ->
+                        val isSelected = selectedStatus.equals(opsi.kode, ignoreCase = true)
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(enabled = !isSaving) { onSelectStatus(opsi.kode) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) opsi.bgColor else SurfaceVariantLight,
+                            border = BorderStroke(
+                                width = if (isSelected) 1.5.dp else 1.dp,
+                                color = if (isSelected) opsi.dotColor else BorderLight
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(opsi.dotColor)
+                                    )
+                                    Text(
+                                        text = stringResource(opsi.labelRes),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isSelected) opsi.textColor else TextSecondary
+                                    )
+                                }
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CheckCircle,
+                                        contentDescription = null,
+                                        tint = opsi.dotColor,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = onSimpanStatus,
+                enabled = !isSaving && adaPerubahan,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = NavyPrimary,
+                    contentColor = Color.White
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(46.dp)
+            ) {
+                if (isSaving) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.btn_simpan_status),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
         }
     }
 }
