@@ -8,15 +8,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Home
@@ -698,5 +703,106 @@ fun BagianKelolaBannerTindakLanjut(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun BagianModerasiSpam(
+    enabled: Boolean,
+    onHapusSpamClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled) { onHapusSpamClick() },
+        shape = RoundedCornerShape(14.dp),
+        color = ErrorBg,
+        border = BorderStroke(1.dp, ErrorBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.DeleteForever,
+                contentDescription = null,
+                tint = ErrorText,
+                modifier = Modifier.size(19.dp)
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(
+                text = stringResource(R.string.btn_hapus_spam),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = ErrorText
+            )
+        }
+    }
+}
+
+@Composable
+fun DetailKelolaBody(
+    laporan: LaporanRingkasDto,
+    selectedStatus: String,
+    isSavingStatus: Boolean,
+    catatanInput: String,
+    catatanError: String?,
+    isEditingBanner: Boolean,
+    isSavingBanner: Boolean,
+    isDeletingLaporan: Boolean,
+    onSelectStatus: (String) -> Unit,
+    onSimpanStatus: () -> Unit,
+    onCatatanChange: (String) -> Unit,
+    onSimpanBanner: () -> Unit,
+    onMulaiEditBanner: () -> Unit,
+    onBatalEditBanner: () -> Unit,
+    onHapusBannerClick: () -> Unit,
+    onHapusSpamClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .imePadding()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        KartuRingkasanLaporanKelola(laporan = laporan)
+
+        KartuIdentitasPelaporPrivat(pelapor = laporan.pelapor)
+
+        BagianPerbaruiStatus(
+            currentStatus = laporan.status,
+            selectedStatus = selectedStatus,
+            isSaving = isSavingStatus,
+            onSelectStatus = onSelectStatus,
+            onSimpanStatus = onSimpanStatus
+        )
+
+        BagianKelolaBannerTindakLanjut(
+            tindakLanjut = laporan.tindakLanjut,
+            catatanInput = catatanInput,
+            catatanError = catatanError,
+            isEditing = isEditingBanner,
+            isSaving = isSavingBanner,
+            onCatatanChange = onCatatanChange,
+            onSimpanBanner = onSimpanBanner,
+            onMulaiEdit = onMulaiEditBanner,
+            onBatalEdit = onBatalEditBanner,
+            onHapusBannerClick = onHapusBannerClick
+        )
+
+        BagianModerasiSpam(
+            enabled = !isDeletingLaporan,
+            onHapusSpamClick = onHapusSpamClick
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
     }
 }
