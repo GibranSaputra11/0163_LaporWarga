@@ -40,5 +40,14 @@ object PenyediaViewModel {
         initializer {
             LaporanSayaViewModel(aplikasiLaporWarga().container.repositoryLaporWarga)
         }
+        initializer {
+            KelolaViewModel(aplikasiLaporWarga().container.repositoryLaporWarga)
+        }
+        initializer {
+            DetailKelolaViewModel(
+                savedStateHandle = this.createSavedStateHandle(),
+                repository = aplikasiLaporWarga().container.repositoryLaporWarga
+            )
+        }
     }
 }
