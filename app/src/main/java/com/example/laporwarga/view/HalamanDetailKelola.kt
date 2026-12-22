@@ -7,14 +7,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Person
@@ -28,6 +32,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,7 +54,13 @@ import coil.compose.AsyncImage
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.LaporanRingkasDto
 import com.example.laporwarga.modeldata.PelaporDto
+import com.example.laporwarga.modeldata.TindakLanjutDto
 import com.example.laporwarga.ui.theme.BorderLight
+import com.example.laporwarga.ui.theme.ErrorBg
+import com.example.laporwarga.ui.theme.ErrorBorder
+import com.example.laporwarga.ui.theme.ErrorRed
+import com.example.laporwarga.ui.theme.ErrorText
+import com.example.laporwarga.ui.theme.InputBorder
 import com.example.laporwarga.ui.theme.NavyBorder
 import com.example.laporwarga.ui.theme.NavyContainer
 import com.example.laporwarga.ui.theme.NavyPrimary
@@ -64,6 +78,7 @@ import com.example.laporwarga.ui.theme.StatusSelesaiDot
 import com.example.laporwarga.ui.theme.StatusSelesaiText
 import com.example.laporwarga.ui.theme.SurfaceVariantLight
 import com.example.laporwarga.ui.theme.SurfaceWhite
+import com.example.laporwarga.ui.theme.TealAccent
 import com.example.laporwarga.ui.theme.TealSoftBg
 import com.example.laporwarga.ui.theme.TealText
 import com.example.laporwarga.ui.theme.TextEditorial
@@ -71,6 +86,7 @@ import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.ui.theme.TextSecondary
 import com.example.laporwarga.util.DateFormatter
+import com.example.laporwarga.view.components.BannerTindakLanjutCard
 import com.example.laporwarga.view.components.StatusLaporanBadge
 
 @Composable
@@ -449,6 +465,236 @@ fun BagianPerbaruiStatus(
                         text = stringResource(R.string.btn_simpan_status),
                         style = MaterialTheme.typography.labelLarge
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BagianKelolaBannerTindakLanjut(
+    tindakLanjut: TindakLanjutDto?,
+    catatanInput: String,
+    catatanError: String?,
+    isEditing: Boolean,
+    isSaving: Boolean,
+    onCatatanChange: (String) -> Unit,
+    onSimpanBanner: () -> Unit,
+    onMulaiEdit: () -> Unit,
+    onBatalEdit: () -> Unit,
+    onHapusBannerClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = SurfaceWhite,
+        border = BorderStroke(1.dp, BorderLight)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringResource(R.string.section_kelola_banner),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+                Text(
+                    text = "Maksimal 1 pengumuman resmi yang tampil di bagian atas detail laporan warga.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
+                )
+            }
+
+            if (tindakLanjut != null && !isEditing) {
+                // State 08b: Banner aktif sudah terbit
+                BannerTindakLanjutCard(tindakLanjut = tindakLanjut)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onMulaiEdit() },
+                        shape = RoundedCornerShape(10.dp),
+                        color = NavyContainer,
+                        border = BorderStroke(1.dp, NavyBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = null,
+                                tint = NavyPrimary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = stringResource(R.string.btn_edit_pengumuman),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = NavyPrimary
+                            )
+                        }
+                    }
+
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onHapusBannerClick() },
+                        shape = RoundedCornerShape(10.dp),
+                        color = ErrorBg,
+                        border = BorderStroke(1.dp, ErrorBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = null,
+                                tint = ErrorText,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.size(5.dp))
+                            Text(
+                                text = stringResource(R.string.btn_hapus),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = ErrorText
+                            )
+                        }
+                    }
+                }
+            } else {
+                // State 08: Form buat pengumuman baru atau mode edit pengumuman aktif
+                OutlinedTextField(
+                    value = catatanInput,
+                    onValueChange = onCatatanChange,
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.hint_catatan_tindak_lanjut),
+                            color = TextMuted
+                        )
+                    },
+                    isError = catatanError != null,
+                    supportingText = {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = catatanError.orEmpty(),
+                                color = ErrorRed,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = "${catatanInput.length} / 300",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TextMuted
+                            )
+                        }
+                    },
+                    minLines = 3,
+                    maxLines = 5,
+                    enabled = !isSaving,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = TealAccent,
+                        unfocusedBorderColor = InputBorder,
+                        focusedContainerColor = SurfaceWhite,
+                        unfocusedContainerColor = SurfaceWhite
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (isEditing) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onBatalEdit,
+                            enabled = !isSaving,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, BorderLight),
+                            modifier = Modifier.height(46.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.dialog_batal),
+                                color = TextSecondary
+                            )
+                        }
+
+                        Button(
+                            onClick = onSimpanBanner,
+                            enabled = !isSaving,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = TealAccent,
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(46.dp)
+                        ) {
+                            if (isSaving) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.btn_simpan_perubahan),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Button(
+                        onClick = onSimpanBanner,
+                        enabled = !isSaving,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = TealAccent,
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(46.dp)
+                    ) {
+                        if (isSaving) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.btn_terbitkan_pengumuman),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
                 }
             }
         }
