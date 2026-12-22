@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -34,15 +35,27 @@ import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,11 +68,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.laporwarga.R
 import com.example.laporwarga.modeldata.LaporanRingkasDto
 import com.example.laporwarga.modeldata.PelaporDto
 import com.example.laporwarga.modeldata.TindakLanjutDto
+import com.example.laporwarga.ui.theme.BgGray
 import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.ErrorBg
 import com.example.laporwarga.ui.theme.ErrorBorder
@@ -92,7 +107,151 @@ import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.ui.theme.TextSecondary
 import com.example.laporwarga.util.DateFormatter
 import com.example.laporwarga.view.components.BannerTindakLanjutCard
+import com.example.laporwarga.view.components.DialogKonfirmasiAksi
+import com.example.laporwarga.view.components.ErrorStateView
+import com.example.laporwarga.view.components.LoadingStateView
 import com.example.laporwarga.view.components.StatusLaporanBadge
+import com.example.laporwarga.viewmodel.DetailKelolaViewModel
+import com.example.laporwarga.viewmodel.PenyediaViewModel
+import com.example.laporwarga.viewmodel.StatusUiDetailKelola
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanDetailKelolaScreen(
+    onNavigateBack: () -> Unit,
+    onDataBerubah: () -> Unit,
+    onLaporanDihapus: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DetailKelolaViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val statusUi = viewModel.statusUi
+    var showHapusBannerDialog by remember { mutableStateOf(false) }
+    var showHapusSpamDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel.snackbarMessage) {
+        val msg = viewModel.snackbarMessage
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.consumeSnackbarMessage()
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = BgGray,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            Column {
+                TopAppBar(
+                    navigationIcon = {
+                        IconButton(
+                            onClick = onNavigateBack,
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(SurfaceVariantLight)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = stringResource(R.string.btn_kembali),
+                                tint = TextPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    },
+                    title = {
+                        Text(
+                            text = stringResource(R.string.kelola_detail_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary,
+                            modifier = Modifier.padding(start = 6.dp)
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = SurfaceWhite
+                    )
+                )
+                HorizontalDivider(thickness = 1.dp, color = BorderLight)
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+        ) {
+            when (statusUi) {
+                is StatusUiDetailKelola.Loading -> {
+                    LoadingStateView(
+                        message = "Memuat detail kelola laporan...",
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+                is StatusUiDetailKelola.Error -> {
+                    ErrorStateView(
+                        message = statusUi.message,
+                        onRetry = { viewModel.loadDetailKelola() },
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+                is StatusUiDetailKelola.Success -> {
+                    DetailKelolaBody(
+                        laporan = statusUi.laporan,
+                        selectedStatus = viewModel.selectedStatus,
+                        isSavingStatus = viewModel.isSavingStatus,
+                        catatanInput = viewModel.catatanInput,
+                        catatanError = viewModel.catatanError,
+                        isEditingBanner = viewModel.isEditingBanner,
+                        isSavingBanner = viewModel.isSavingBanner,
+                        isDeletingLaporan = viewModel.isDeletingLaporan,
+                        onSelectStatus = viewModel::onStatusSelect,
+                        onSimpanStatus = { viewModel.simpanStatus(onStatusUpdated = onDataBerubah) },
+                        onCatatanChange = viewModel::onCatatanChange,
+                        onSimpanBanner = { viewModel.simpanBanner(onBannerUpdated = onDataBerubah) },
+                        onMulaiEditBanner = viewModel::mulaiEditBanner,
+                        onBatalEditBanner = viewModel::batalEditBanner,
+                        onHapusBannerClick = { showHapusBannerDialog = true },
+                        onHapusSpamClick = { showHapusSpamDialog = true }
+                    )
+                }
+            }
+        }
+    }
+
+    if (showHapusBannerDialog) {
+        DialogKonfirmasiAksi(
+            title = stringResource(R.string.dialog_hapus_banner_title),
+            message = stringResource(R.string.dialog_hapus_banner_msg),
+            confirmText = stringResource(R.string.dialog_ya_hapus),
+            isProcessing = viewModel.isDeletingBanner,
+            onConfirm = {
+                viewModel.hapusBanner {
+                    showHapusBannerDialog = false
+                    onDataBerubah()
+                }
+            },
+            onDismiss = { showHapusBannerDialog = false }
+        )
+    }
+
+    if (showHapusSpamDialog) {
+        DialogKonfirmasiAksi(
+            title = stringResource(R.string.dialog_hapus_laporan_title),
+            message = stringResource(R.string.dialog_hapus_laporan_msg),
+            confirmText = stringResource(R.string.dialog_ya_hapus),
+            isProcessing = viewModel.isDeletingLaporan,
+            onConfirm = {
+                viewModel.hapusLaporanSpam(
+                    onSuccess = onLaporanDihapus,
+                    onDismissDialog = { showHapusSpamDialog = false }
+                )
+            },
+            onDismiss = { showHapusSpamDialog = false }
+        )
+    }
+}
 
 @Composable
 fun KartuRingkasanLaporanKelola(
