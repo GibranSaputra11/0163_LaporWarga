@@ -1,18 +1,11 @@
 package com.example.laporwarga.uicontroller
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,10 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -39,9 +30,9 @@ import com.example.laporwarga.repositori.AplikasiLaporWarga
 import com.example.laporwarga.repositori.UserSession
 import com.example.laporwarga.ui.theme.BgGray
 import com.example.laporwarga.ui.theme.NavyPrimary
-import com.example.laporwarga.ui.theme.TextPrimary
 import com.example.laporwarga.uicontroller.route.DestinasiAkun
 import com.example.laporwarga.uicontroller.route.DestinasiBeranda
+import com.example.laporwarga.uicontroller.route.DestinasiDetailKelola
 import com.example.laporwarga.uicontroller.route.DestinasiDetailLaporan
 import com.example.laporwarga.uicontroller.route.DestinasiEditLaporan
 import com.example.laporwarga.uicontroller.route.DestinasiKelola
@@ -51,15 +42,15 @@ import com.example.laporwarga.uicontroller.route.DestinasiRegister
 import com.example.laporwarga.uicontroller.route.DestinasiTambah
 import com.example.laporwarga.view.HalamanAkunScreen
 import com.example.laporwarga.view.HalamanBerandaScreen
+import com.example.laporwarga.view.HalamanDetailKelolaScreen
 import com.example.laporwarga.view.HalamanDetailLaporanScreen
 import com.example.laporwarga.view.HalamanEditLaporanScreen
+import com.example.laporwarga.view.HalamanKelolaScreen
 import com.example.laporwarga.view.HalamanLaporanSayaScreen
 import com.example.laporwarga.view.HalamanLoginScreen
 import com.example.laporwarga.view.HalamanRegisterScreen
 import com.example.laporwarga.view.HalamanTambahLaporanScreen
 import com.example.laporwarga.view.components.BottomNavLaporWarga
-import com.example.laporwarga.view.components.EmptyStateView
-import com.example.laporwarga.view.components.PeranPillBadge
 
 @Composable
 fun LaporWargaApp(
@@ -74,6 +65,8 @@ fun LaporWargaApp(
     var loginBannerMessage by remember { mutableStateOf<String?>(null) }
     var laporanSayaBannerMessage by remember { mutableStateOf<String?>(null) }
     var laporanSayaRefreshKey by remember { mutableIntStateOf(0) }
+    var kelolaBannerMessage by remember { mutableStateOf<String?>(null) }
+    var kelolaRefreshKey by remember { mutableIntStateOf(0) }
 
     val currentSession by repository.sessionFlow.collectAsState(initial = UserSession())
     val isSessionExpired by repository.sessionExpired.collectAsState()
@@ -248,11 +241,32 @@ fun LaporWargaApp(
             }
 
             composable(DestinasiKelola.route) {
-                TabPlaceholderScreen(
-                    title = stringResource(R.string.kelola_title),
-                    subtitle = "Antrean laporan dan pengelolaan tindak lanjut khusus Pak Dukuh.",
-                    isPakDukuh = currentSession.isPakDukuh,
-                    icon = Icons.Rounded.AdminPanelSettings
+                HalamanKelolaScreen(
+                    initialBannerMessage = kelolaBannerMessage,
+                    refreshTrigger = kelolaRefreshKey,
+                    onBannerMessageConsumed = { kelolaBannerMessage = null },
+                    onNavigateToDetailKelola = { laporanId ->
+                        navController.navigate(DestinasiDetailKelola.createRoute(laporanId))
+                    }
+                )
+            }
+
+            composable(
+                route = DestinasiDetailKelola.routeWithArgs,
+                arguments = listOf(
+                    navArgument(DestinasiDetailKelola.laporanIdArg) {
+                        type = NavType.IntType
+                    }
+                )
+            ) {
+                HalamanDetailKelolaScreen(
+                    onNavigateBack = { navController.navigateUp() },
+                    onDataBerubah = { kelolaRefreshKey += 1 },
+                    onLaporanDihapus = { successMsg ->
+                        kelolaBannerMessage = successMsg
+                        kelolaRefreshKey += 1
+                        navController.popBackStack()
+                    }
                 )
             }
 
@@ -266,34 +280,5 @@ fun LaporWargaApp(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun TabPlaceholderScreen(
-    title: String,
-    subtitle: String,
-    isPakDukuh: Boolean,
-    icon: ImageVector
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        PeranPillBadge(isPakDukuh = isPakDukuh)
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            color = TextPrimary,
-            modifier = Modifier.padding(top = 12.dp)
-        )
-        EmptyStateView(
-            title = subtitle,
-            icon = icon
-        )
     }
 }
