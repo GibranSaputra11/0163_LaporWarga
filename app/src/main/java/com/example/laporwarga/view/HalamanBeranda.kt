@@ -85,11 +85,18 @@ import com.example.laporwarga.viewmodel.StatusUiBeranda
 fun HalamanBerandaScreen(
     session: UserSession,
     onNavigateToDetail: (Int) -> Unit,
+    refreshTrigger: Int = 0,
     modifier: Modifier = Modifier,
     viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val snackbarMsg = viewModel.snackbarMessage
+
+    LaunchedEffect(refreshTrigger) {
+        if (refreshTrigger > 0) {
+            viewModel.refreshBeranda()
+        }
+    }
 
     LaunchedEffect(snackbarMsg) {
         if (!snackbarMsg.isNullOrBlank()) {

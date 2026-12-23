@@ -63,6 +63,7 @@ fun LaporWargaApp(
 
     var initialRoute by remember { mutableStateOf<String?>(null) }
     var loginBannerMessage by remember { mutableStateOf<String?>(null) }
+    var berandaRefreshKey by remember { mutableIntStateOf(0) }
     var laporanSayaBannerMessage by remember { mutableStateOf<String?>(null) }
     var laporanSayaRefreshKey by remember { mutableIntStateOf(0) }
     var kelolaBannerMessage by remember { mutableStateOf<String?>(null) }
@@ -97,6 +98,9 @@ fun LaporWargaApp(
     LaunchedEffect(isSessionExpired) {
         if (isSessionExpired) {
             loginBannerMessage = sessionExpiredMsg
+            berandaRefreshKey = 0
+            laporanSayaRefreshKey = 0
+            kelolaRefreshKey = 0
             repository.consumeSessionExpiredFlag()
             navController.navigate(DestinasiLogin.route) {
                 popUpTo(0) { inclusive = true }
@@ -174,6 +178,7 @@ fun LaporWargaApp(
             composable(DestinasiBeranda.route) {
                 HalamanBerandaScreen(
                     session = currentSession,
+                    refreshTrigger = berandaRefreshKey,
                     onNavigateToDetail = { laporanId ->
                         navController.navigate(DestinasiDetailLaporan.createRoute(laporanId))
                     }
@@ -190,7 +195,8 @@ fun LaporWargaApp(
             ) {
                 HalamanDetailLaporanScreen(
                     session = currentSession,
-                    onNavigateBack = { navController.navigateUp() }
+                    onNavigateBack = { navController.navigateUp() },
+                    onVotingBerubah = { berandaRefreshKey += 1 }
                 )
             }
 
@@ -199,6 +205,7 @@ fun LaporWargaApp(
                     onLaporanBerhasilDikirim = { successMsg ->
                         laporanSayaBannerMessage = successMsg
                         laporanSayaRefreshKey += 1
+                        berandaRefreshKey += 1
                         navController.navigate(DestinasiLaporanSaya.route) {
                             popUpTo(DestinasiBeranda.route) { saveState = true }
                             launchSingleTop = true
@@ -213,6 +220,7 @@ fun LaporWargaApp(
                     initialBannerMessage = laporanSayaBannerMessage,
                     refreshTrigger = laporanSayaRefreshKey,
                     onBannerMessageConsumed = { laporanSayaBannerMessage = null },
+                    onLaporanTerhapus = { berandaRefreshKey += 1 },
                     onNavigateToDetail = { laporanId ->
                         navController.navigate(DestinasiDetailLaporan.createRoute(laporanId))
                     },
@@ -235,6 +243,7 @@ fun LaporWargaApp(
                     onEditSuccess = { successMsg ->
                         laporanSayaBannerMessage = successMsg
                         laporanSayaRefreshKey += 1
+                        berandaRefreshKey += 1
                         navController.popBackStack()
                     }
                 )
@@ -261,10 +270,14 @@ fun LaporWargaApp(
             ) {
                 HalamanDetailKelolaScreen(
                     onNavigateBack = { navController.navigateUp() },
-                    onDataBerubah = { kelolaRefreshKey += 1 },
+                    onDataBerubah = {
+                        kelolaRefreshKey += 1
+                        berandaRefreshKey += 1
+                    },
                     onLaporanDihapus = { successMsg ->
                         kelolaBannerMessage = successMsg
                         kelolaRefreshKey += 1
+                        berandaRefreshKey += 1
                         navController.popBackStack()
                     }
                 )
@@ -273,6 +286,9 @@ fun LaporWargaApp(
             composable(DestinasiAkun.route) {
                 HalamanAkunScreen(
                     onLogoutSuccess = {
+                        berandaRefreshKey = 0
+                        laporanSayaRefreshKey = 0
+                        kelolaRefreshKey = 0
                         navController.navigate(DestinasiLogin.route) {
                             popUpTo(0) { inclusive = true }
                         }
