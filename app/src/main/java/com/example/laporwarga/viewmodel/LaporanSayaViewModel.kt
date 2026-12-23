@@ -86,7 +86,11 @@ class LaporanSayaViewModel(
         }
     }
 
-    fun hapusLaporan(laporanId: Int, onDone: () -> Unit) {
+    fun hapusLaporan(
+        laporanId: Int,
+        onSuccess: () -> Unit = {},
+        onDone: () -> Unit
+    ) {
         if (isDeleting) return
         viewModelScope.launch {
             isDeleting = true
@@ -100,6 +104,7 @@ class LaporanSayaViewModel(
                     }
                     snackbarMessage = response.body()?.message?.ifBlank { "Laporan berhasil dihapus." }
                         ?: "Laporan berhasil dihapus."
+                    onSuccess()
                 } else {
                     snackbarMessage = repository.extractErrorMessage(
                         response,

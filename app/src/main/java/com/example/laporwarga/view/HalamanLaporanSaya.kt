@@ -92,6 +92,7 @@ import com.example.laporwarga.viewmodel.StatusUiLaporanSaya
 fun HalamanLaporanSayaScreen(
     onNavigateToDetail: (Int) -> Unit,
     onNavigateToEdit: (Int) -> Unit,
+    onLaporanTerhapus: () -> Unit = {},
     initialBannerMessage: String? = null,
     refreshTrigger: Int = 0,
     onBannerMessageConsumed: () -> Unit = {},
@@ -156,9 +157,11 @@ fun HalamanLaporanSayaScreen(
             confirmText = stringResource(R.string.dialog_ya_hapus),
             isProcessing = viewModel.isDeleting,
             onConfirm = {
-                viewModel.hapusLaporan(target.laporanId) {
-                    laporanUntukDihapus = null
-                }
+                viewModel.hapusLaporan(
+                    laporanId = target.laporanId,
+                    onSuccess = onLaporanTerhapus,
+                    onDone = { laporanUntukDihapus = null }
+                )
             },
             onDismiss = { laporanUntukDihapus = null }
         )
