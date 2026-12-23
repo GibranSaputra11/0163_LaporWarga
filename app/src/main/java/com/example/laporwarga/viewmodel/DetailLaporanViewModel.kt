@@ -84,7 +84,7 @@ class DetailLaporanViewModel(
         }
     }
 
-    fun toggleUpvote() {
+    fun toggleUpvote(onSuccess: () -> Unit = {}) {
         if (isVotingLoading) return
         val current = statusUi as? StatusUiDetailLaporan.Success ?: return
 
@@ -100,6 +100,7 @@ class DetailLaporanViewModel(
                             jumlahVoting = result.jumlahVoting
                         )
                     )
+                    onSuccess()
                 } else {
                     snackbarMessage = repository.extractErrorMessage(
                         response,

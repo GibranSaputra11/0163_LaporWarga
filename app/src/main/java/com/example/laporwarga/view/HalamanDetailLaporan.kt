@@ -88,6 +88,7 @@ import com.example.laporwarga.viewmodel.StatusUiDetailLaporan
 fun HalamanDetailLaporanScreen(
     session: UserSession,
     onNavigateBack: () -> Unit,
+    onVotingBerubah: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: DetailLaporanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
@@ -188,7 +189,7 @@ fun HalamanDetailLaporanScreen(
                                 detail = detail,
                                 isWarga = session.isWarga,
                                 isVotingLoading = viewModel.isVotingLoading,
-                                onToggleUpvote = viewModel::toggleUpvote,
+                                onToggleUpvote = { viewModel.toggleUpvote(onSuccess = onVotingBerubah) },
                                 modifier = Modifier.offset(y = (-20).dp)
                             )
                         }
