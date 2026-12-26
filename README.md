@@ -11,7 +11,7 @@ Aplikasi Android native berbasis **Kotlin** dan **Jetpack Compose (Material Desi
 - **Navigasi:** Navigation Compose (`PetaNavigasi.kt`) + *Role-Based Bottom Navigation* (`WARGA` 4 tab, `PAK_DUKUH` 3 tab) dengan animasi *expanding pill*
 - **Jaringan & Serialisasi:** Retrofit + OkHttp (`AuthInterceptor` & `TokenAuthenticator` auto-refresh JWT) + Kotlinx Serialization
 - **Media & Sesi Lokal:** Coil (`AsyncImage`), **Android Photo Picker** (`PickVisualMedia`, JPG/PNG maks. 5 MB tanpa akses kamera langsung), dan **Jetpack DataStore Preferences** (tanpa Room Database / SQLite)
-- **Panduan Pengguna:** [docs/PANDUAN_PENGGUNA.md](docs/PANDUAN_PENGGUNA.md)
+- **Panduan Pengguna:** [docs/PANDUAN_PENGGUNA_LAPORWARGA.pdf](docs/PANDUAN_PENGGUNA_LAPORWARGA.pdf) *(User Manual bergambar format PDF)* & [docs/PANDUAN_PENGGUNA.md](docs/PANDUAN_PENGGUNA.md)
 
 ---
 
@@ -61,4 +61,4 @@ Berikut adalah linimasa pengerjaan proyek **LaporWarga Mobile** yang direkonstru
 ### Minggu 2 (23 Desember 2026 – 26 Desember 2026)
 
 - **Hari 8 — 23 Des 2026 | Sinkronisasi Lintas Layar, Unit Test & Panduan Pengguna** (`35c7ed7`, `9ccdbad`, `7eb8d52`, `72d6f13`, `730a344`, `cfd9bc7`): Sinkronisasi auto-refresh Beranda setelah aksi lintas layar (tambah, edit, hapus, upvote, ubah status, banner, hapus spam), penambahan `InputValidatorTest.kt`, verifikasi `:app:testDebugUnitTest` & build `:app:assembleDebug` (`0 error`, `0 warning`), serta penyusunan panduan pengguna di [docs/PANDUAN_PENGGUNA.md](docs/PANDUAN_PENGGUNA.md).
-- **Hari 9 — 26 Des 2026 | Pengujian Multi-Akun, Perbaikan Bug & Poles UI/Animasi** (`85c16b7`, `7955e6c`, `e6b2d77`, `e30985f`, `9a72a82`, `27f98b5`, `270f208`): Perbaikan bug sisa state `ViewModel` saat berpindah antar-akun (`clearBackStack` + isolasi `sessionEpoch`), peningkatan visibilitas `DialogKonfirmasiAksi` (scrim gelap + blur Android 12+ & tombol sejajar), penyeragaman ikon dukungan jempol (`ThumbUp`) di seluruh layar, perapian label kartu `Identitas Pelapor`, serta animasi *expanding pill* Navy solid pada `BottomNavLaporWarga`.
+- **Hari 9 — 26 Des 2026 | Pengujian Multi-Akun, Perbaikan Bug, Poles UI & Buku Panduan PDF** (`85c16b7`, `7955e6c`, `e6b2d77`, `e30985f`, `9a72a82`, `27f98b5`, `270f208`, `80a7ab9`): Perbaikan bug sisa state `ViewModel` saat berpindah antar-akun (`clearBackStack` + isolasi `sessionEpoch`), peningkatan visibilitas `DialogKonfirmasiAksi` (scrim gelap + blur Android 12+ & tombol sejajar), penyeragaman ikon dukungan jempol (`ThumbUp`) di seluruh layar, perapian label kartu `Identitas Pelapor`, animasi *expanding pill* Navy solid pada `BottomNavLaporWarga`, serta penyusunan **Buku Panduan Pengguna PDF bergambar 9 halaman** ([docs/PANDUAN_PENGGUNA_LAPORWARGA.pdf](docs/PANDUAN_PENGGUNA_LAPORWARGA.pdf)).
