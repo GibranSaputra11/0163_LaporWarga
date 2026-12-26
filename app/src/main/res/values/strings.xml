@@ -93,7 +93,7 @@
     <string name="kelola_title">Kelola Laporan</string>
     <string name="kelola_detail_title">Detail Kelola Laporan</string>
     <string name="btn_tinjau">Tinjau →</string>
-    <string name="section_identitas_pelapor">Identitas Pelapor (Khusus Pak Dukuh)</string>
+    <string name="section_identitas_pelapor">Identitas Pelapor</string>
     <string name="section_perbarui_status">Perbarui Status Laporan</string>
     <string name="btn_simpan_status">Simpan Status</string>
     <string name="section_kelola_banner">Catatan Tindak Lanjut Resmi</string>
