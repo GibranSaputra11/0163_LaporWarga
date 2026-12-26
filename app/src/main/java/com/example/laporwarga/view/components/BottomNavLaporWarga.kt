@@ -1,22 +1,33 @@
 package com.example.laporwarga.view.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.FactCheck
+import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
@@ -30,22 +41,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.laporwarga.R
 import com.example.laporwarga.ui.theme.BorderLight
 import com.example.laporwarga.ui.theme.NavyPrimary
 import com.example.laporwarga.ui.theme.SurfaceWhite
-import com.example.laporwarga.ui.theme.TealAccent
-import com.example.laporwarga.ui.theme.TealText
 import com.example.laporwarga.ui.theme.TextMuted
 import com.example.laporwarga.uicontroller.route.DestinasiAkun
 import com.example.laporwarga.uicontroller.route.DestinasiBeranda
@@ -57,8 +67,7 @@ data class BottomNavItem(
     val route: String,
     val labelRes: Int,
     val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector,
-    val isAccentTeal: Boolean = false
+    val unselectedIcon: ImageVector
 )
 
 val bottomNavItemsWarga = listOf(
@@ -72,8 +81,7 @@ val bottomNavItemsWarga = listOf(
         route = DestinasiTambah.route,
         labelRes = R.string.nav_tambah,
         selectedIcon = Icons.Rounded.AddCircle,
-        unselectedIcon = Icons.Rounded.AddCircle,
-        isAccentTeal = true
+        unselectedIcon = Icons.Outlined.AddCircleOutline
     ),
     BottomNavItem(
         route = DestinasiLaporanSaya.route,
@@ -122,7 +130,7 @@ fun BottomNavLaporWarga(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = SurfaceWhite,
-        shadowElevation = 8.dp
+        shadowElevation = 10.dp
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             HorizontalDivider(thickness = 1.dp, color = BorderLight)
@@ -130,61 +138,93 @@ fun BottomNavLaporWarga(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceAround,
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 items.forEach { item ->
                     val isSelected = currentRoute == item.route
-                    val activePillColor = if (item.isAccentTeal) TealAccent else NavyPrimary
-                    val iconTint = when {
-                        isSelected -> Color.White
-                        item.isAccentTeal -> TealAccent
-                        else -> TextMuted
-                    }
-                    val labelColor = when {
-                        isSelected && item.isAccentTeal -> TealText
-                        isSelected -> NavyPrimary
-                        item.isAccentTeal -> TealText
-                        else -> TextMuted
-                    }
+                    val label = stringResource(item.labelRes)
 
-                    Column(
+                    val pillColor by animateColorAsState(
+                        targetValue = if (isSelected) NavyPrimary else Color.Transparent,
+                        animationSpec = tween(durationMillis = 260),
+                        label = "bottomNavPillColor"
+                    )
+                    val contentColor by animateColorAsState(
+                        targetValue = if (isSelected) Color.White else TextMuted,
+                        animationSpec = tween(durationMillis = 220),
+                        label = "bottomNavContentColor"
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1.06f else 1.0f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        ),
+                        label = "bottomNavIconScale"
+                    )
+
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
                             .clip(CircleShape)
+                            .background(pillColor)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
                             ) {
                                 if (!isSelected) onSelectRoute(item.route)
                             }
-                            .padding(vertical = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(if (isSelected) activePillColor else Color.Transparent)
-                                .padding(horizontal = 16.dp, vertical = 5.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                                contentDescription = stringResource(item.labelRes),
-                                tint = iconTint,
-                                modifier = Modifier.size(22.dp)
+                            .animateContentSize(
+                                animationSpec = spring(
+                                    dampingRatio = 0.72f,
+                                    stiffness = Spring.StiffnessMediumLow
+                                )
                             )
-                        }
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Text(
-                            text = stringResource(item.labelRes),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = labelColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            .padding(
+                                horizontal = if (isSelected) 16.dp else 14.dp,
+                                vertical = 10.dp
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                            contentDescription = label,
+                            tint = contentColor,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .scale(iconScale)
                         )
+
+                        AnimatedVisibility(
+                            visible = isSelected,
+                            enter = fadeIn(tween(durationMillis = 180, delayMillis = 50)) +
+                                expandHorizontally(
+                                    animationSpec = spring(
+                                        dampingRatio = 0.75f,
+                                        stiffness = Spring.StiffnessMediumLow
+                                    ),
+                                    expandFrom = Alignment.Start
+                                ),
+                            exit = fadeOut(tween(durationMillis = 110)) +
+                                shrinkHorizontally(
+                                    animationSpec = tween(durationMillis = 180),
+                                    shrinkTowards = Alignment.Start
+                                )
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Spacer(modifier = Modifier.width(7.dp))
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
                     }
                 }
             }
