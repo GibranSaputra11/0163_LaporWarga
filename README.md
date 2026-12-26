@@ -42,6 +42,20 @@ Aplikasi Android native berbasis **Kotlin** dan **Jetpack Compose (Material Desi
 | **Warga (10 Alur)** | Register (`Gbr. 4`), Login (`Gbr. 5`), Lihat Profil & Logout (`Gbr. 6`), Beranda (`Gbr. 7`), Tambah Laporan (`Gbr. 8`), Detail Laporan (`Gbr. 9`), Edit Laporan (`Gbr. 10`), Hapus Laporan (`Gbr. 11`), Komentar (`Gbr. 12`), Voting Laporan (`Gbr. 13`) | 10/10 Sesuai |
 | **Pak Dukuh (10 Alur)** | Login (`Gbr. 14`), Lihat Profil & Logout (`Gbr. 15`), Beranda (`Gbr. 16`), Detail Laporan (`Gbr. 17`), Ubah Status Laporan (`Gbr. 18`), Hapus Laporan Spam (`Gbr. 19`), Terbitkan Banner Tindak Lanjut (`Gbr. 20`), Edit Banner (`Gbr. 21`), Hapus Banner (`Gbr. 22`), Komentar Pak Dukuh (`Gbr. 23`) | 10/10 Sesuai |
 
+### C. Arsitektur & Pemenuhan Persyaratan Proyek
+| No | Kategori Pedoman | Implementasi di LaporWarga |
+|---|---|---|
+| 1 | **Authentication** | Register Warga (5 kolom wajib), Login satu pintu Warga & Pak Dukuh, Access Token (JWT) + Refresh Token otomatis (`TokenAuthenticator` & `AuthInterceptor`), deteksi sesi kedaluwarsa, serta Logout dengan dialog konfirmasi. |
+| 2 | **Authorization** | *Role-Based UI* untuk 2 peran (`WARGA` 4 tab & `PAK_DUKUH` 3 tab), pembatasan Edit/Hapus laporan pribadi khusus status `MENUNGGU`, akses identitas kontak pelapor privat & kelola status/banner/hapus spam khusus Pak Dukuh, serta validasi RBAC di server. |
+| 3 | **Navigasi & Routing** | Multi-page app 100% menggunakan **Navigation Compose** (`PetaNavigasi.kt`, `NavHost`, `BottomNavLaporWarga` berbasis peran, 11 rute `DestinasiNavigasi` dengan argumen dinamis `laporanId`, serta isolasi state antar-akun). |
+| 4 | **State Management** | Arsitektur **MVVM** (`ViewModel` + Compose State / `StateFlow`, terdiri atas **9 ViewModel**, `PenyediaViewModel`, `RepositoryLaporWarga`, dan `ContainerApp` yang terpisah dari lapisan UI). |
+| 5 | **Tabel / Entitas Data** | **6 entitas inti berelasi** (`user`, `kategori`, `laporan`, `tindak_lanjut`, `komentar`, `voting`) dengan `ON DELETE CASCADE` yang tampil dinamis di UI. |
+| 6 | **Fitur CRUDS Penuh** | **6 modul fitur SRS** mencakup CRUDS penuh: Autentikasi & Profil, Manajemen Laporan (Create, Read, Update, Delete, Search terpusat di Beranda), Catatan Tindak Lanjut Resmi (CRUD 1 banner), Beranda (Search, Filter 4 kategori, Sort, Pull-to-Refresh), Diskusi Kronologis, dan Voting Upvote Toggle. |
+| 7 | **REST API Integration** | **Retrofit + OkHttp + Kotlinx Serialization** (`JSON` dan `multipart/form-data` untuk unggah 1 foto bukti JPG/PNG melalui `MultipartHelper`) serta **Coil** (`AsyncImage`) untuk pemuatan gambar asinkron. |
+| 8 | **Database** | **PostgreSQL** + Sequelize ORM pada repositori backend (`0163_API_LaporWarga` / `0163_LaporWarga_PWS`), **tanpa Room Database / SQLite** di sisi Android. |
+| 9 | **Media & Penyimpanan Lokal** | Pemilihan 1 foto bukti lokal (JPG/PNG maks. 5 MB) melalui **Android Photo Picker** (`PickVisualMedia`, tanpa akses kamera langsung) serta penyimpanan sesi token lokal menggunakan **Jetpack DataStore Preferences**. |
+| 10 | **UI / UX** | 100% **Jetpack Compose + Material Design 3** dengan font lokal **Inter**, palet Navy/Teal (`Color.kt`, `Type.kt`, `Theme.kt`), lokalisasi penuh Bahasa Indonesia (`strings.xml`), validasi input inline ketat (`InputValidator`), *loading/empty/error state*, serta dialog konfirmasi blur/dim untuk aksi permanen. |
+
 ---
 
 ## 4. Progress Pengerjaan Harian (Berdasarkan Riwayat Git Commit)
