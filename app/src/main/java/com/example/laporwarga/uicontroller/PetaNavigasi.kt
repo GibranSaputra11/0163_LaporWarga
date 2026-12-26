@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -51,6 +52,12 @@ import com.example.laporwarga.view.HalamanLoginScreen
 import com.example.laporwarga.view.HalamanRegisterScreen
 import com.example.laporwarga.view.HalamanTambahLaporanScreen
 import com.example.laporwarga.view.components.BottomNavLaporWarga
+import com.example.laporwarga.viewmodel.AkunViewModel
+import com.example.laporwarga.viewmodel.BerandaViewModel
+import com.example.laporwarga.viewmodel.KelolaViewModel
+import com.example.laporwarga.viewmodel.LaporanSayaViewModel
+import com.example.laporwarga.viewmodel.PenyediaViewModel
+import com.example.laporwarga.viewmodel.TambahLaporanViewModel
 
 @Composable
 fun LaporWargaApp(
@@ -63,6 +70,7 @@ fun LaporWargaApp(
 
     var initialRoute by remember { mutableStateOf<String?>(null) }
     var loginBannerMessage by remember { mutableStateOf<String?>(null) }
+    var sessionEpoch by remember { mutableIntStateOf(0) }
     var berandaRefreshKey by remember { mutableIntStateOf(0) }
     var laporanSayaBannerMessage by remember { mutableStateOf<String?>(null) }
     var laporanSayaRefreshKey by remember { mutableIntStateOf(0) }
@@ -86,6 +94,17 @@ fun LaporWargaApp(
         )
     }
 
+    fun resetStateSemuaTab() {
+        mainTabRoutes.forEach { route ->
+            navController.clearBackStack(route)
+        }
+        berandaRefreshKey = 0
+        laporanSayaBannerMessage = null
+        laporanSayaRefreshKey = 0
+        kelolaBannerMessage = null
+        kelolaRefreshKey = 0
+    }
+
     LaunchedEffect(Unit) {
         val snapshot = app.container.sessionManager.getSessionSnapshot()
         initialRoute = if (snapshot.isLoggedIn) {
@@ -98,9 +117,7 @@ fun LaporWargaApp(
     LaunchedEffect(isSessionExpired) {
         if (isSessionExpired) {
             loginBannerMessage = sessionExpiredMsg
-            berandaRefreshKey = 0
-            laporanSayaRefreshKey = 0
-            kelolaRefreshKey = 0
+            resetStateSemuaTab()
             repository.consumeSessionExpiredFlag()
             navController.navigate(DestinasiLogin.route) {
                 popUpTo(0) { inclusive = true }
@@ -153,6 +170,8 @@ fun LaporWargaApp(
                     initialBannerMessage = loginBannerMessage,
                     onBannerMessageConsumed = { loginBannerMessage = null },
                     onLoginSuccess = {
+                        resetStateSemuaTab()
+                        sessionEpoch += 1
                         navController.navigate(DestinasiBeranda.route) {
                             popUpTo(DestinasiLogin.route) { inclusive = true }
                         }
@@ -176,12 +195,17 @@ fun LaporWargaApp(
             }
 
             composable(DestinasiBeranda.route) {
+                val berandaViewModel: BerandaViewModel = viewModel(
+                    key = "beranda_$sessionEpoch",
+                    factory = PenyediaViewModel.Factory
+                )
                 HalamanBerandaScreen(
                     session = currentSession,
                     refreshTrigger = berandaRefreshKey,
                     onNavigateToDetail = { laporanId ->
                         navController.navigate(DestinasiDetailLaporan.createRoute(laporanId))
-                    }
+                    },
+                    viewModel = berandaViewModel
                 )
             }
 
@@ -201,6 +225,10 @@ fun LaporWargaApp(
             }
 
             composable(DestinasiTambah.route) {
+                val tambahViewModel: TambahLaporanViewModel = viewModel(
+                    key = "tambah_$sessionEpoch",
+                    factory = PenyediaViewModel.Factory
+                )
                 HalamanTambahLaporanScreen(
                     onLaporanBerhasilDikirim = { successMsg ->
                         laporanSayaBannerMessage = successMsg
@@ -211,11 +239,16 @@ fun LaporWargaApp(
                             launchSingleTop = true
                             restoreState = true
                         }
-                    }
+                    },
+                    viewModel = tambahViewModel
                 )
             }
 
             composable(DestinasiLaporanSaya.route) {
+                val laporanSayaViewModel: LaporanSayaViewModel = viewModel(
+                    key = "laporan_saya_$sessionEpoch",
+                    factory = PenyediaViewModel.Factory
+                )
                 HalamanLaporanSayaScreen(
                     initialBannerMessage = laporanSayaBannerMessage,
                     refreshTrigger = laporanSayaRefreshKey,
@@ -226,7 +259,8 @@ fun LaporWargaApp(
                     },
                     onNavigateToEdit = { laporanId ->
                         navController.navigate(DestinasiEditLaporan.createRoute(laporanId))
-                    }
+                    },
+                    viewModel = laporanSayaViewModel
                 )
             }
 
@@ -250,13 +284,18 @@ fun LaporWargaApp(
             }
 
             composable(DestinasiKelola.route) {
+                val kelolaViewModel: KelolaViewModel = viewModel(
+                    key = "kelola_$sessionEpoch",
+                    factory = PenyediaViewModel.Factory
+                )
                 HalamanKelolaScreen(
                     initialBannerMessage = kelolaBannerMessage,
                     refreshTrigger = kelolaRefreshKey,
                     onBannerMessageConsumed = { kelolaBannerMessage = null },
                     onNavigateToDetailKelola = { laporanId ->
                         navController.navigate(DestinasiDetailKelola.createRoute(laporanId))
-                    }
+                    },
+                    viewModel = kelolaViewModel
                 )
             }
 
@@ -284,15 +323,18 @@ fun LaporWargaApp(
             }
 
             composable(DestinasiAkun.route) {
+                val akunViewModel: AkunViewModel = viewModel(
+                    key = "akun_$sessionEpoch",
+                    factory = PenyediaViewModel.Factory
+                )
                 HalamanAkunScreen(
                     onLogoutSuccess = {
-                        berandaRefreshKey = 0
-                        laporanSayaRefreshKey = 0
-                        kelolaRefreshKey = 0
+                        resetStateSemuaTab()
                         navController.navigate(DestinasiLogin.route) {
                             popUpTo(0) { inclusive = true }
                         }
-                    }
+                    },
+                    viewModel = akunViewModel
                 )
             }
         }
